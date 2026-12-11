@@ -1,0 +1,9 @@
+{
+  "account": "example:ada.lovelace@example.com",
+  "displayName": "Ada Lovelace (synthetic)",
+  "entries": [
+    { "id": "e1", "at": "2026-01-02T09:00:00Z", "title": "Tea with Grace Hopper" },
+    { "id": "e2", "at": "2026-01-03T14:30:00Z", "title": "Read about difference engines" },
+    { "id": "e3", "at": "2026-01-05T18:15:00Z", "title": "Called Charles at +1 555-0100" }
+  ]
+}

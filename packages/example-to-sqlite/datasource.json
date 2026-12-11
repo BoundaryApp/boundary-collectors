@@ -1,0 +1,12 @@
+{
+  "id": "example",
+  "displayName": "Example",
+  "kind": "data-source",
+  "credentials": [],
+  "inputs": [
+    { "name": "export", "env": "EXAMPLE_EXPORT", "purpose": "A JSON export of entries to read.", "kind": "file" }
+  ],
+  "sync": { "everyMinutes": 1440 },
+  "tables": ["example_entries"],
+  "actions": []
+}

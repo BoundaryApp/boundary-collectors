@@ -1,0 +1,22 @@
+{
+  "name": "boundary-collectors",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "type-check": "tsc -p tsconfig.json",
+    "check:peers": "node scripts/check-peers.ts",
+    "check": "bun run type-check && bun run check:peers && bun run test",
+    "build": "bun run --filter \"./packages/*\" build"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^24.0.0",
+    "better-sqlite3": "^13.0.3",
+    "typescript": "~5.9.3",
+    "vitest": "^5.0.5"
+  }
+}

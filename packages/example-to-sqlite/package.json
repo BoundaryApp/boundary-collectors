@@ -1,0 +1,36 @@
+{
+  "name": "@boundarylabs/example-to-sqlite",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reads a synthetic JSON export of entries into SQLite. A template for new sources.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "boundarylabs-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./datasource.json": "./datasource.json"
+  },
+  "bin": {
+    "example-to-sqlite": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "datasource.json"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepack": "bun run build"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@boundarylabs/sqlite-source": "link:/path/to/infra-dashboard/packages/source"
+  },
+  "peerDependencies": {
+    "better-sqlite3": "^13.0.3"
+  }
+}
