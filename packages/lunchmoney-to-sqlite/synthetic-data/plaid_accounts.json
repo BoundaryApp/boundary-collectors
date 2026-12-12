@@ -1,0 +1,6 @@
+{
+  "plaid_accounts": [
+    { "id": 201, "date_linked": "2024-01-02", "name": "Everyday Checking", "display_name": "Checking", "type": "depository", "subtype": "checking", "mask": "1234", "institution_name": "Example Credit Union", "status": "active", "balance": "2400.1200", "currency": "usd", "balance_last_update": "2025-02-14T08:00:00.000Z", "limit": null, "to_base": 2400.12 },
+    { "id": 202, "date_linked": "2023-05-01", "name": "Old Travel Card", "display_name": null, "type": "credit", "subtype": "credit card", "mask": "9876", "institution_name": "Example Bank", "status": "inactive", "balance": "0.0000", "currency": "usd", "balance_last_update": "2024-09-30T00:00:00.000Z", "limit": 3000, "to_base": 0 }
+  ]
+}

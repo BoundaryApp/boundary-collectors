@@ -1,0 +1,4 @@
+[
+  { "id": 501, "start_date": "2023-01-15", "end_date": null, "payee": "Example Streaming", "currency": "usd", "amount": "-12.9900", "to_base": -12.99, "granularity": "month", "quantity": 1, "billing_date": "2023-01-15", "type": "cleared", "original_name": "EXAMPLESTREAM", "description": null, "plaid_account_id": 201, "asset_id": null, "category_id": null, "source": "manual" },
+  { "id": 502, "start_date": "2022-03-01", "end_date": "2024-12-31", "payee": "Example Gym", "currency": "usd", "amount": "-40.0000", "to_base": -40, "granularity": "month", "quantity": 1, "billing_date": "2022-03-01", "type": "cleared", "original_name": null, "description": null, "plaid_account_id": null, "asset_id": 102, "category_id": null, "source": "manual" }
+]

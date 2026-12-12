@@ -35,11 +35,27 @@
         "better-sqlite3": "^13.0.3",
       },
     },
+    "packages/lunchmoney-to-sqlite": {
+      "name": "@boundarylabs/lunchmoney-to-sqlite",
+      "version": "0.1.0",
+      "bin": {
+        "lunchmoney-to-sqlite": "./dist/cli.js",
+      },
+      "dependencies": {
+        "@boundarylabs/finance-tables": "workspace:*",
+        "@boundarylabs/sqlite-source": "link:/path/to/infra-dashboard/packages/source",
+      },
+      "peerDependencies": {
+        "better-sqlite3": "^13.0.3",
+      },
+    },
   },
   "packages": {
     "@boundarylabs/example-to-sqlite": ["@boundarylabs/example-to-sqlite@workspace:packages/example-to-sqlite"],
 
     "@boundarylabs/finance-tables": ["@boundarylabs/finance-tables@workspace:packages/finance-tables"],
+
+    "@boundarylabs/lunchmoney-to-sqlite": ["@boundarylabs/lunchmoney-to-sqlite@workspace:packages/lunchmoney-to-sqlite"],
 
     "@boundarylabs/sqlite-source": ["@boundarylabs/sqlite-source@link:/path/to/infra-dashboard/packages/source", {}],
 
@@ -180,5 +196,7 @@
     "why-is-node-running": ["why-is-node-running@3.2.1", "", { "bin": { "why-is-node-running": "cli.js" } }, "sha512-Tb2FUhB4vUsGQlfSquQLYkApkuPAFQXGFzxWKHHumVz2dK+X1RUm/HnID4+TfIGYJ1kTcwOaCk/buYCEJr6YjQ=="],
 
     "@boundarylabs/finance-tables/@boundarylabs/sqlite-source": ["@boundarylabs/sqlite-source@link:/path/to/infra-dashboard/packages/source", {}],
+
+    "@boundarylabs/lunchmoney-to-sqlite/@boundarylabs/sqlite-source": ["@boundarylabs/sqlite-source@link:/path/to/infra-dashboard/packages/source", {}],
   }
 }

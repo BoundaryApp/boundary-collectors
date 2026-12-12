@@ -1,0 +1,12 @@
+{
+  "id": "lunchmoney",
+  "displayName": "Lunch Money",
+  "kind": "data-source",
+  "credentials": [
+    { "name": "token", "env": "LUNCHMONEY_TOKEN", "purpose": "Read Lunch Money data.", "access": "read" }
+  ],
+  "inputs": [],
+  "sync": { "everyMinutes": 1440 },
+  "tables": ["lunchmoney_raw", "fin_accounts", "fin_categories", "fin_transactions", "fin_recurring", "fin_balances"],
+  "actions": []
+}

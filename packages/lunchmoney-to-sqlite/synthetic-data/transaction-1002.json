@@ -1,0 +1,41 @@
+{
+  "date": "2025-01-08",
+  "payee": "Example Warehouse",
+  "amount": "-100.0000",
+  "currency": "usd",
+  "to_base": -100,
+  "category_id": null,
+  "category_name": null,
+  "category_group_id": null,
+  "is_income": false,
+  "exclude_from_budget": false,
+  "exclude_from_totals": false,
+  "created_at": "2025-01-01T12:00:00.000Z",
+  "updated_at": "2025-01-01T12:00:00.000Z",
+  "status": "cleared",
+  "is_pending": false,
+  "notes": null,
+  "original_name": null,
+  "recurring_id": null,
+  "parent_id": null,
+  "has_children": true,
+  "group_id": null,
+  "is_group": false,
+  "asset_id": null,
+  "plaid_account_id": 201,
+  "tags": [],
+  "source": "plaid",
+  "external_id": null,
+  "plaid_metadata": null,
+  "id": 1002,
+  "children": [
+    {
+      "id": 1003,
+      "amount": "-60.0000"
+    },
+    {
+      "id": 1004,
+      "amount": "-40.0000"
+    }
+  ]
+}

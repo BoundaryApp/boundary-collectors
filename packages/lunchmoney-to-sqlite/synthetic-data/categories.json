@@ -1,0 +1,8 @@
+{
+  "categories": [
+    { "id": 301, "name": "Food", "description": null, "is_income": false, "exclude_from_budget": false, "exclude_from_totals": false, "archived": false, "is_group": true, "group_id": null, "children": [ { "id": 302, "name": "Groceries" }, { "id": 303, "name": "Coffee Shops" } ] },
+    { "id": 302, "name": "Groceries", "description": null, "is_income": false, "exclude_from_budget": false, "exclude_from_totals": false, "archived": false, "is_group": false, "group_id": 301 },
+    { "id": 303, "name": "Coffee Shops", "description": "Cafes", "is_income": false, "exclude_from_budget": false, "exclude_from_totals": false, "archived": false, "is_group": false, "group_id": 301 },
+    { "id": 304, "name": "Salary", "description": null, "is_income": true, "exclude_from_budget": false, "exclude_from_totals": false, "archived": false, "is_group": false, "group_id": null }
+  ]
+}

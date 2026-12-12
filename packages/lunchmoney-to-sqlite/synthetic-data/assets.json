@@ -1,0 +1,6 @@
+{
+  "assets": [
+    { "id": 101, "type_name": "cash", "subtype_name": "physical cash", "name": "Wallet", "display_name": null, "balance": "85.5000", "balance_as_of": "2025-02-14T00:00:00.000Z", "closed_on": null, "currency": "usd", "institution_name": null, "exclude_transactions": false, "created_at": "2024-01-01T00:00:00.000Z" },
+    { "id": 102, "type_name": "credit", "subtype_name": "credit card", "name": "Example Rewards Card", "display_name": "Rewards Card", "balance": "500.0000", "balance_as_of": "2025-02-14T00:00:00.000Z", "closed_on": null, "currency": "usd", "institution_name": "Example Bank", "exclude_transactions": false, "created_at": "2024-01-01T00:00:00.000Z" }
+  ]
+}
