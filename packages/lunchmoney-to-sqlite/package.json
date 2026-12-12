@@ -29,7 +29,7 @@
   },
   "dependencies": {
     "@boundarylabs/finance-tables": "workspace:*",
-    "@boundarylabs/sqlite-source": "link:/path/to/infra-dashboard/packages/source"
+    "@boundarylabs/sqlite-source": "link:@boundarylabs/sqlite-source"
   },
   "peerDependencies": {
     "better-sqlite3": "^13.0.3"

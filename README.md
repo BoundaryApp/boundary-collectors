@@ -6,7 +6,13 @@ Collectors for personal data, built on [`@boundarylabs/sqlite-source`](/path/to/
 - Libraries such as `finance-tables`: shared tables and helpers that sources write and writers read. No manifest, no CLI.
 - Writers, `<domain>-to-<target>` such as `finance-to-beancount`: read tables that sources filled and write them somewhere else. A CLI, no manifest.
 
-`@boundarylabs/sqlite-source` is not on npm yet. Each package that uses it depends on it with a `link:` to `/path/to/infra-dashboard/packages/source`, and `tsconfig.json` and `vitest.config.ts` resolve its `boundarylabs-source` export condition, so type checks and tests read its TypeScript without a build. Until it is published and built, run a CLI from source:
+`@boundarylabs/sqlite-source` is not on npm yet. Each package that uses it depends on `link:@boundarylabs/sqlite-source`, which Bun resolves to the copy registered with `bun link`. Register it once per machine, before the first `bun install` here:
+
+```bash
+cd /path/to/infra-dashboard/packages/source; and bun link
+```
+
+A path in `link:` would not work: Bun writes it into `bun.lock` relative to the checkout, so it breaks in a worktree at another depth. `tsconfig.json` and `vitest.config.ts` resolve its `boundarylabs-source` export condition, so type checks and tests read its TypeScript without a build. Until it is published and built, run a CLI from source:
 
 ```bash
 env EXAMPLE_EXPORT=packages/example-to-sqlite/synthetic-data/entries.json node --conditions=boundarylabs-source packages/example-to-sqlite/src/cli.ts sync example.db
