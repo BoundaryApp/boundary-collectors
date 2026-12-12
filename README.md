@@ -1,8 +1,12 @@
 # boundary-collectors
 
-`*-to-sqlite` sources for personal data, each a package under `packages/<id>-to-sqlite` built on [`@boundarylabs/sqlite-source`](/path/to/infra-dashboard/packages/source/README.md). Each source has a `datasource.json` manifest, a CLI (`<id>-to-sqlite sync <file.db>`) built on `runSourceCli`, and a README that documents its tables.
+Collectors for personal data, built on [`@boundarylabs/sqlite-source`](/path/to/infra-dashboard/packages/source/README.md). The packages under `packages/` are of three kinds:
 
-`@boundarylabs/sqlite-source` is not on npm yet. Each source depends on it with a `link:` to `/path/to/infra-dashboard/packages/source`, and `tsconfig.json` and `vitest.config.ts` resolve its `boundarylabs-source` export condition, so type checks and tests read its TypeScript without a build. Until it is published and built, run a CLI from source:
+- Sources, `<id>-to-sqlite`: each has a `datasource.json` manifest, a CLI (`<id>-to-sqlite sync <file.db>`) built on `runSourceCli`, and a README that documents its tables.
+- Libraries such as `finance-tables`: shared tables and helpers that sources write and writers read. No manifest, no CLI.
+- Writers, `<domain>-to-<target>` such as `finance-to-beancount`: read tables that sources filled and write them somewhere else. A CLI, no manifest.
+
+`@boundarylabs/sqlite-source` is not on npm yet. Each package that uses it depends on it with a `link:` to `/path/to/infra-dashboard/packages/source`, and `tsconfig.json` and `vitest.config.ts` resolve its `boundarylabs-source` export condition, so type checks and tests read its TypeScript without a build. Until it is published and built, run a CLI from source:
 
 ```bash
 env EXAMPLE_EXPORT=packages/example-to-sqlite/synthetic-data/entries.json node --conditions=boundarylabs-source packages/example-to-sqlite/src/cli.ts sync example.db
@@ -18,6 +22,23 @@ These bind every source in this repository.
 - Tests and fixtures use generated data under a `synthetic-*/` folder, with made-up names, `example.com` addresses and phone numbers from the fictional ranges (+1 555-01xx). No fixture is made from real data, anonymised or not.
 - Sources that read mail, messages, contacts or call history follow the owner's mail and messages rules in full: they only read, have no send path, and are developed against synthetic data only. Runs against real data are the owner's to start; development never touches real stores.
 
-## Adding a source
+## Adding a package
 
-Copy `packages/example-to-sqlite`, rename the package, the manifest `id` and its tables, and replace the synthetic data. `example-to-sqlite` shows an input, a cursor over append-only data and a source-owned table.
+For a source, copy `packages/example-to-sqlite`, rename the package, the manifest `id` and its tables, and replace the synthetic data. `example-to-sqlite` shows an input, a cursor over append-only data and a source-owned table. A source for an existing domain, such as another bank, writes that domain's shared tables (`fin_*` from `finance-tables`) rather than its own, and keeps raw provider objects in a table of its own.
+
+A library or writer follows the same layout (`package.json` with the `boundarylabs-source` export condition, `tsconfig.build.json`, `src/`, `src/__tests__/`, README, LICENSE) without a `datasource.json`. A writer's output paths and server URLs come from environment variables with no default, as a source's inputs do.
+
+## Finance
+
+- `finance-tables`: the shared `fin_*` tables (accounts, categories, transactions, recurring items, balances) and their rules. Any banking or budgeting source fills them, and several sources can share one `finance.db`.
+- `lunchmoney-to-sqlite`: a source that reads Lunch Money into the `fin_*` tables, keeping every version of every object Lunch Money returned in `lunchmoney_raw`.
+- `finance-to-beancount`: a writer that exports the `fin_*` tables to a Beancount ledger.
+- `finance-to-actual`: a writer that adds the `fin_*` tables' history to an Actual Budget budget without duplicates, before a cutoff per account, keeping starting balances.
+
+Writers read only the `fin_*` tables, so they work for any source. The order is a source first, then any writer:
+
+```bash
+env LUNCHMONEY_TOKEN=… node --conditions=boundarylabs-source packages/lunchmoney-to-sqlite/src/cli.ts sync finance.db
+env FINANCE_BEANCOUNT_DIR=… node --conditions=boundarylabs-source packages/finance-to-beancount/src/cli.ts export finance.db
+env ACTUAL_SERVER_URL=… ACTUAL_PASSWORD=… ACTUAL_BUDGET_ID=… ACTUAL_DATA_DIR=… node --conditions=boundarylabs-source packages/finance-to-actual/src/cli.ts sync finance.db
+```
