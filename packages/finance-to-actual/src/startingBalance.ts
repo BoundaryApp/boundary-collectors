@@ -31,6 +31,14 @@ function adjustment(db: Database.Database, budgetId: string, accountId: string):
     .get(budgetId, accountId) as Adjustment | undefined;
 }
 
+/** The starting balance's date before this tool changed it, for the overlap warning. */
+export async function originalStartingDate(db: Database.Database, port: ActualPort, budgetId: string, accountId: string): Promise<string | null> {
+  const record = adjustment(db, budgetId, accountId);
+  if (record) return record.original_date;
+  const flagged = (await port.transactions(accountId)).filter((t) => !t.deleted && t.startingBalance);
+  return flagged.length === 1 ? flagged[0].date : null;
+}
+
 /** True when `undo-balance` restored this account's starting balance; `sync` then leaves it alone. */
 export function balanceUndone(db: Database.Database, budgetId: string, accountId: string): boolean {
   return !!adjustment(db, budgetId, accountId)?.undone_at;
@@ -41,14 +49,20 @@ export function balanceUndone(db: Database.Database, budgetId: string, accountId
  * from the state of Actual so reruns and interrupted runs converge. With one flagged starting
  * balance: its original amount minus the sum of imported transactions, dated the earlier of its
  * original date and the day before the first import. With none, or more than one: a starting
- * balance of the tool's own for −(sum imported). Null when nothing needs to change.
+ * balance of the tool's own for −(sum imported). Null when nothing needs to change. `planned` are
+ * transactions about to be added, counted as imported, so a plan can show the change before writing.
  */
-export async function planStartingBalance(db: Database.Database, port: ActualPort, budgetId: string, accountId: string): Promise<BalanceChange | null> {
+export async function planStartingBalance(
+  db: Database.Database, port: ActualPort, budgetId: string, accountId: string, planned: { date: string; amount: number }[] = []
+): Promise<BalanceChange | null> {
   const record = adjustment(db, budgetId, accountId);
   if (record?.undone_at) return null;
   const txns = await port.transactions(accountId);
   const sources = finSources(db);
-  const imported = txns.filter((t) => !t.deleted && t.parentId === null && isSourceImportedId(t.importedId, sources));
+  const imported: { date: string; amount: number }[] = [
+    ...txns.filter((t) => !t.deleted && t.parentId === null && isSourceImportedId(t.importedId, sources)),
+    ...planned,
+  ];
   if (!imported.length && !record) return null;
   const sum = imported.reduce((s, t) => s + t.amount, 0);
   const earliest = imported.map((t) => t.date).sort()[0];
