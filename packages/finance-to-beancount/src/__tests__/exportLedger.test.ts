@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -18,6 +18,19 @@ describe('exportLedger', () => {
     exportLedger(fixtureDb(), dir, { now: new Date(NOW.getTime() + 1000), beanCheck: ok });
     expect(readFileSync(join(dir, 'manual.beancount'), 'utf8')).toBe('; my own entries\n');
     expect(readdirSync(join(dir, '..'))).toEqual(['ledger']);
+  });
+
+  it('keeps every file and folder it did not generate', () => {
+    const dir = out();
+    exportLedger(fixtureDb(), dir, { now: NOW, beanCheck: ok });
+    mkdirSync(join(dir, '.git'));
+    writeFileSync(join(dir, '.git', 'HEAD'), 'ref: refs/heads/main\n');
+    writeFileSync(join(dir, 'notes.md'), 'mine\n');
+    writeFileSync(join(dir, '2019.beancount'), 'stale generated year\n');
+    exportLedger(fixtureDb(), dir, { now: new Date(NOW.getTime() + 1000), beanCheck: ok });
+    expect(readFileSync(join(dir, '.git', 'HEAD'), 'utf8')).toBe('ref: refs/heads/main\n');
+    expect(readFileSync(join(dir, 'notes.md'), 'utf8')).toBe('mine\n');
+    expect(existsSync(join(dir, '2019.beancount'))).toBe(false);
   });
 
   it('keeps names.json between exports', () => {

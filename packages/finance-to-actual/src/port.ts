@@ -61,7 +61,7 @@ export interface ActualPort {
   transactions(accountId: string): Promise<ActualTxn[]>;
   categoryGroups(): Promise<ActualCategoryGroup[]>;
   createCategoryGroup(name: string): Promise<string>;
-  createCategory(name: string, groupId: string): Promise<string>;
+  createCategory(name: string, groupId: string, isIncome: boolean): Promise<string>;
   createAccount(a: { name: string; offbudget: boolean }): Promise<string>;
   closeAccount(id: string): Promise<void>;
   addTransactions(accountId: string, txns: NewActualTxn[]): Promise<void>;

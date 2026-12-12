@@ -28,4 +28,4 @@ Every `open` carries `name`, `source` and `source-id` metadata. Transactions are
 
 ## Checking
 
-The export renders into a temp folder next to `<dir>` and swaps it in at the end. When `bean-check` is on the PATH it runs first: failed balance assertions are printed as warnings (imported history rarely starts from a zero balance), and any other error keeps the previous ledger and exits 1. Without `bean-check` it says so and swaps.
+The export renders into a temp folder next to `<dir>`, copies across every entry it does not generate (`manual.beancount`, a `.git` folder, notes), and swaps it in at the end. Only `main`, `accounts`, `balances` and `YYYY.beancount` files and `names.json` are rewritten. When `bean-check` is on the PATH it runs first: failed balance assertions are printed as warnings (imported history rarely starts from a zero balance), and any other error keeps the previous ledger and exits 1. Without `bean-check` it says so and swaps.

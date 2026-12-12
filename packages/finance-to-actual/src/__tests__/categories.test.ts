@@ -27,3 +27,13 @@ it('matches existing categories and groups by name in any case and group, and cr
   await ensureCategories(port, [cat('10', 'groceries', 'food'), cat('11', 'Coffee Shops', 'FOOD'), cat('14', 'Gifts', 'Giving')]);
   expect(port.state.calls.filter((c) => c.startsWith('create'))).toHaveLength(4);
 });
+
+it('creates income categories as income, and reuses a same-named group of the other kind without a clash', async () => {
+  const port = fakeActual();
+  const ids = await ensureCategories(port, [cat('20', 'Bonus', null, true), cat('21', 'Payroll fees', 'income')]);
+  const income = port.state.groups.find((g) => g.isIncome)!;
+  expect(port.state.categoryKinds.get(ids.get('lunchmoney|20')!)).toBe(true);
+  expect(port.state.categoryKinds.get(ids.get('lunchmoney|21')!)).toBe(false);
+  expect(income.categories.map((c) => c.name)).toEqual(['Income', 'Bonus']);
+  expect(port.state.groups.find((g) => g.name === 'income (expenses)')!.categories.map((c) => c.name)).toEqual(['Payroll fees']);
+});

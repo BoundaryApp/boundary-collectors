@@ -78,7 +78,7 @@ export async function openActual(env: ActualEnv): Promise<ActualPort> {
         id: g.id, name: g.name, isIncome: !!g.is_income, categories: (g.categories ?? []).map((c) => ({ id: c.id, name: c.name })),
       }))),
     createCategoryGroup: (name) => guard('Creating a category group', () => api.createCategoryGroup({ name, is_income: false, hidden: false })),
-    createCategory: (name, groupId) => guard('Creating a category', () => api.createCategory({ name, group_id: groupId, is_income: false, hidden: false })),
+    createCategory: (name, groupId, isIncome) => guard('Creating a category', () => api.createCategory({ name, group_id: groupId, is_income: isIncome, hidden: false })),
     createAccount: (a) => guard('Creating an account', () => api.createAccount({ name: a.name, offbudget: a.offbudget, closed: false })),
     closeAccount: (id) => guard('Closing an account', () => api.closeAccount(id)),
     addTransactions: (accountId, txns) => guard('Adding transactions', async () => {
@@ -92,6 +92,8 @@ export async function openActual(env: ActualEnv): Promise<ActualPort> {
           subtransactions: t.subtransactions.map((s) => ({ amount: s.amount, ...(s.categoryId ? { category: s.categoryId } : {}), ...(s.notes ? { notes: s.notes } : {}) })),
         } : {}),
       })), { learnCategories: false, runTransfers: false });
+      // Pushed now, so actual_imported never records rows that only exist in the local cache.
+      await api.sync();
     }),
     updateTransaction: (id, fields) => guard('Updating a transaction', async () => { await api.updateTransaction(id, fields); }),
     deleteTransaction: (id) => guard('Deleting a transaction', async () => { await api.deleteTransaction(id); }),
@@ -103,6 +105,13 @@ export async function openActual(env: ActualEnv): Promise<ActualPort> {
       date: { frequency: s.frequency, interval: s.interval, start: s.start, ...(s.endDate ? { endMode: 'on_date', endDate: s.endDate } : { endMode: 'never' }) },
     })),
     balance: (accountId) => guard('Reading a balance', () => api.getAccountBalance(accountId)),
-    close: () => guard('Closing the budget', () => api.shutdown()),
+    close: async () => {
+      // shutdown() swallows a failed sync, so changes are pushed first and a failure is reported.
+      try {
+        await guard('Sending changes to the server', () => api.sync());
+      } finally {
+        await api.shutdown().catch(() => {});
+      }
+    },
   };
 }

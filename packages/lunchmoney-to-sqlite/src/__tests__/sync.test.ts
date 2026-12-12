@@ -123,6 +123,36 @@ describe('lunchmoney sync', () => {
     expect(months).toEqual(['2024-12-01', '2025-01-01', '2025-02-01']);
   });
 
+  it('keeps the raw objects and the other rows when one transaction cannot be mapped', async () => {
+    const db = setup();
+    const jan = data('transactions-2025-01.json');
+    jan.transactions[0].amount = '-54.2150';
+    const result = await sync(db, routes({ [transactionsPath('2025-01', 0)]: jan }));
+    expect(result.gaps!.map((g) => g.message)).toEqual(['Lunch Money transaction 1001 (2025-01) not stored: -54.2150 has more decimals than USD allows']);
+    expect(count(db, "SELECT count(*) FROM lunchmoney_raw WHERE remote_id = '1001'")).toBe(1);
+    expect(readFinTransactions(db).find((t) => t.sourceId === '1001')).toBeUndefined();
+    expect(txn(db, '1021')).toBeDefined();
+    expect(readCursor(db, CURSOR)).toBe('2025-02');
+  });
+
+  it('keeps an account balance it cannot convert out of fin_balances, as a gap', async () => {
+    const db = setup();
+    const assets = data('assets.json');
+    assets.assets[0].balance = '85.12345';
+    const result = await sync(db, routes({ '/v1/assets': assets }));
+    expect(result.gaps!.map((g) => g.message)).toEqual(['Lunch Money balance of asset:101 not stored: 85.12345 has more decimals than USD allows']);
+    expect(count(db, 'SELECT count(*) FROM fin_balances')).toBe(3);
+    expect(count(db, "SELECT count(*) FROM lunchmoney_raw WHERE kind = 'asset' AND remote_id = '101'")).toBe(1);
+  });
+
+  it('does not mark a group member removed when its group was outside the fetched months', async () => {
+    const db = setup();
+    await sync(db, routes());
+    db.prepare("UPDATE fin_transactions SET date = '2025-02-03' WHERE source_id = '1012'").run();
+    await lunchmoney.sync({ db, credentials: { token: TOKEN }, options: { since: '2025-02', full: true }, log: () => {}, fetch: fakeApi(routes()).fetch, now: () => new Date('2025-02-16T12:00:00Z') });
+    expect(txn(db, '1012').removedAt).toBeNull();
+  });
+
   it('never puts the token in an error', async () => {
     const db = setup();
     await expect(sync(db, routes({ '/v1/me': { status: 401 } }))).rejects.toThrow('Lunch Money returned HTTP 401');

@@ -47,7 +47,7 @@ The mapping is stored per budget id. A rebuilt budget has a new id, so the mappi
 
 Each transaction gets `imported_id` `<source>:<source_id>` (a split uses its parent's). `sync` skips a transaction when that id is anywhere in the budget, deleted transactions included, or when `actual_imported` records it for this budget id. Either is enough, so a transaction you delete in Actual stays deleted.
 
-Writes use the API's `addTransactions`, not `importTransactions`: the latter runs rules and reconciles against existing transactions by amount and date, which could merge history into bank-synced transactions. Payees come from the source's payee, `imported_payee` from its original payee, notes get a `#tag` per tag, and a split becomes one transaction with subtransactions. Pending and removed rows are never imported. The tool never changes or deletes a transaction it did not create, apart from the starting balance below.
+Writes use the API's `addTransactions`, not `importTransactions`: the latter runs rules and reconciles against existing transactions by amount and date, which could merge history into bank-synced transactions. Each account's batch is sent to the server before it is recorded in `actual_imported`, and the run fails if the final push does. Income categories are created as income categories in Actual's income group; an expense group whose name the income group already has gets ` (expenses)` appended. Payees come from the source's payee, `imported_payee` from its original payee, notes get a `#tag` per tag, and a split becomes one transaction with subtransactions. Pending and removed rows are never imported. The tool never changes or deletes a transaction it did not create, apart from the starting balance below.
 
 ## Starting balances
 

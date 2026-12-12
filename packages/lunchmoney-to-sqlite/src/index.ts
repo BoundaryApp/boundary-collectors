@@ -2,6 +2,7 @@ import {
   applyFinanceSchema, insertFinBalance, markRemoved, upsertFinAccount, upsertFinCategory, upsertFinRecurring, upsertFinTransaction, writeRawVersions,
 } from '@boundarylabs/finance-tables';
 import { ProviderError, readCursor, writeCursor } from '@boundarylabs/sqlite-source';
+import type { FinBalance, FinTransaction } from '@boundarylabs/finance-tables';
 import type { DataSource, DataSourceManifest, Gap } from '@boundarylabs/sqlite-source';
 import manifest from '../datasource.json' with { type: 'json' };
 import { LmClient } from './client.ts';
@@ -64,39 +65,71 @@ const lunchmoney: DataSource<LunchMoneyCredentials, LunchMoneyOptions> = {
     const [assets, plaid, categories, tags, recurring] = await Promise.all([
       client.assets(), client.plaidAccounts(), client.categories(), client.tags(), client.recurringItems(),
     ]);
+    // Raw objects are written first and on their own, so a row that fails to map loses nothing.
+    writeRawVersions(db, RAW_TABLE, account, [
+      { kind: 'me', remoteId: String(user.user_id), body: user },
+      ...raw('asset', assets), ...raw('plaid_account', plaid), ...raw('category', categories), ...raw('tag', tags), ...raw('recurring_item', recurring),
+    ], at);
+    const gaps: Gap[] = [];
     db.transaction(() => {
-      writeRawVersions(db, RAW_TABLE, account, [
-        { kind: 'me', remoteId: String(user.user_id), body: user },
-        ...raw('asset', assets), ...raw('plaid_account', plaid), ...raw('category', categories), ...raw('tag', tags), ...raw('recurring_item', recurring),
-      ], at);
       for (const a of toFinAccounts(assets, plaid, user)) upsertFinAccount(db, a, at);
       for (const c of toFinCategories(categories)) upsertFinCategory(db, c, at);
       const items = recurring.map(toFinRecurring).filter((r) => r !== null);
       for (const r of items) upsertFinRecurring(db, r, at);
       markRemoved(db, { source: SOURCE, table: 'fin_recurring', keep: recurring.map((r) => String(r.id)) }, at);
-      for (const b of toFinBalances(assets, plaid, at.toISOString())) insertFinBalance(db, b);
+      const balances: [string, () => FinBalance[]][] = [
+        ...assets.map((a): [string, () => FinBalance[]] => [`asset:${a.id}`, () => toFinBalances([a], [], at.toISOString())]),
+        ...plaid.map((p): [string, () => FinBalance[]] => [`plaid:${p.id}`, () => toFinBalances([], [p], at.toISOString())]),
+      ];
+      for (const [id, balance] of balances) {
+        try {
+          for (const b of balance()) insertFinBalance(db, b);
+        } catch (error) {
+          gaps.push({ message: `Lunch Money balance of ${id} not stored: ${(error as Error).message}` });
+        }
+      }
     })();
 
     const cursorKey = { source: SOURCE, account, key: 'transactions' };
     const months = monthsToFetch({ since: options.since, today: at.toISOString().slice(0, 10), cursor: readCursor(db, cursorKey), full: options.full });
-    const gaps: Gap[] = [];
+    let fetchFailed = false;
+    const fetchedGroups = new Set<string>();
     // Group members can be dated outside their group's month, so ids seen anywhere in this run are kept.
     const seen = new Set<string>();
     for (const month of months) {
       try {
-        const { rows, raws } = await expandMonth(client, await client.transactions(month));
-        const mapped = rows.map((t) => toFinTransaction(t, user));
-        for (const t of mapped) seen.add(t.sourceId);
+        const listed = await client.transactions(month);
+        for (const t of listed) if (t.is_group) fetchedGroups.add(String(t.id));
+        const { rows, raws } = await expandMonth(client, listed);
+        writeRawVersions(db, RAW_TABLE, account, raw('transaction', raws), at);
+        const mapped: FinTransaction[] = [];
+        for (const t of rows) {
+          seen.add(String(t.id));
+          try {
+            mapped.push(toFinTransaction(t, user));
+          } catch (error) {
+            gaps.push({ message: `Lunch Money transaction ${t.id} (${month}) not stored: ${(error as Error).message}` });
+          }
+        }
         const { start, end } = monthRange(month);
         db.transaction(() => {
-          writeRawVersions(db, RAW_TABLE, account, raw('transaction', raws), at);
           for (const t of mapped) upsertFinTransaction(db, t, at);
-          markRemoved(db, { source: SOURCE, table: 'fin_transactions', keep: [...seen], scope: { dateFrom: start, dateTo: end } }, at);
-          if (gaps.length === 0) writeCursor(db, { ...cursorKey, value: month }, at);
+          // A member or child whose group or parent was not fetched in this run is left alone.
+          const linked = db.prepare(
+            `SELECT source_id, group_source_id, parent_source_id FROM fin_transactions WHERE source = ? AND date BETWEEN ? AND ?
+               AND (group_source_id IS NOT NULL OR parent_source_id IS NOT NULL)`
+          ).all(SOURCE, start, end) as { source_id: string; group_source_id: string | null; parent_source_id: string | null }[];
+          const keep = new Set(seen);
+          for (const r of linked) {
+            if ((r.group_source_id && !fetchedGroups.has(r.group_source_id)) || (r.parent_source_id && !seen.has(r.parent_source_id))) keep.add(r.source_id);
+          }
+          markRemoved(db, { source: SOURCE, table: 'fin_transactions', keep: [...keep], scope: { dateFrom: start, dateTo: end } }, at);
+          if (!fetchFailed) writeCursor(db, { ...cursorKey, value: month }, at);
         })();
         log(`Lunch Money ${month}: ${mapped.length} transactions`);
       } catch (error) {
         const reason = error instanceof ProviderError ? error.message : `${(error as Error).name}: ${(error as Error).message}`;
+        fetchFailed = true;
         gaps.push({ message: `Lunch Money transactions for ${month} failed: ${reason}`, fix: 'The next sync retries this month.' });
       }
     }

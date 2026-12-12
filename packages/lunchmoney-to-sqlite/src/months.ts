@@ -1,4 +1,4 @@
-/** How many days before the end of the cursor month are always refetched: LM adds and edits recent transactions late. */
+/** How many days back are always refetched: LM adds and edits recent transactions late. */
 export const REFETCH_DAYS = 60;
 
 const toMonth = (d: Date) => d.toISOString().slice(0, 7);
@@ -11,13 +11,14 @@ export function monthRange(month: string): { start: string; end: string } {
 
 /**
  * The months a sync fetches, oldest first: every month from `since` to today's month when `full` or
- * before the first sync; otherwise from the month holding the day 60 days before the end of the
- * cursor month, never earlier than `since`.
+ * before the first sync; otherwise from the month holding the day 60 days before today (or before
+ * the end of the cursor month, when that is earlier), never earlier than `since`.
  */
 export function monthsToFetch(args: { since: string; today: string; cursor: string | null; full: boolean }): string[] {
   let from = args.since;
   if (!args.full && args.cursor) {
-    const end = new Date(`${monthRange(args.cursor).end}T00:00:00Z`);
+    const cursorEnd = monthRange(args.cursor).end;
+    const end = new Date(`${cursorEnd < args.today ? cursorEnd : args.today.slice(0, 10)}T00:00:00Z`);
     end.setUTCDate(end.getUTCDate() - REFETCH_DAYS);
     const windowStart = toMonth(end);
     if (windowStart > from) from = windowStart;

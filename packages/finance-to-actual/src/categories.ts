@@ -22,16 +22,22 @@ export async function ensureCategories(port: ActualPort, categories: FinCategory
       ids.set(`${c.source}|${c.sourceId}`, found.id);
       continue;
     }
-    let group = c.isIncome
-      ? groups.find((g) => g.isIncome)
-      : groups.find((g) => !g.isIncome && same(g.name, c.groupName ?? UNGROUPED));
-    if (!group) {
-      if (c.isIncome) throw new Error('The Actual budget has no income category group');
-      const name = c.groupName ?? UNGROUPED;
-      group = { id: await port.createCategoryGroup(name), name, isIncome: false, categories: [] };
-      groups.push(group);
+    let group: ActualCategoryGroup | undefined;
+    if (c.isIncome) {
+      group = groups.find((g) => g.isIncome);
+      if (!group) throw new Error('The Actual budget has no income category group');
+    } else {
+      // Actual refuses a second group of the same name in any case, so a name the income group
+      // already has gets a suffix.
+      let name = c.groupName ?? UNGROUPED;
+      if (groups.some((g) => g.isIncome && same(g.name, name))) name = `${name} (expenses)`;
+      group = groups.find((g) => !g.isIncome && same(g.name, name));
+      if (!group) {
+        group = { id: await port.createCategoryGroup(name), name, isIncome: false, categories: [] };
+        groups.push(group);
+      }
     }
-    const id = await port.createCategory(c.name, group.id);
+    const id = await port.createCategory(c.name, group.id, c.isIncome);
     group.categories.push({ id, name: c.name });
     ids.set(`${c.source}|${c.sourceId}`, id);
   }

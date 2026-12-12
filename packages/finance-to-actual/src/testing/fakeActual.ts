@@ -19,6 +19,8 @@ export interface FakeState {
   /** Every mutating call, as `<method> <first argument> [<count>]`. */
   calls: string[];
   failAddFor: string[];
+  /** Category id to the is_income it was created with. */
+  categoryKinds: Map<string, boolean>;
 }
 
 export interface FakeInit {
@@ -51,6 +53,7 @@ export function fakeActual(init: FakeInit = {}): ActualPort & { state: FakeState
     schedules: structuredClone(init.schedules ?? []),
     calls: [],
     failAddFor: init.failAddFor ?? [],
+    categoryKinds: new Map(),
   };
   const txn = (txnId: string) => {
     const t = state.txns.find((x) => x.id === txnId);
@@ -70,15 +73,18 @@ export function fakeActual(init: FakeInit = {}): ActualPort & { state: FakeState
     async categoryGroups() { return structuredClone(state.groups); },
     async createCategoryGroup(name) {
       state.calls.push(`createCategoryGroup ${name}`);
+      // Actual refuses a group whose name matches any other, ignoring case.
+      if (state.groups.some((g) => g.name.toLowerCase() === name.toLowerCase())) throw new Error('category group already exists');
       const groupId = id('group');
       state.groups.push({ id: groupId, name, isIncome: false, categories: [] });
       return groupId;
     },
-    async createCategory(name, groupId) {
+    async createCategory(name, groupId, isIncome) {
       state.calls.push(`createCategory ${name}`);
       const group = state.groups.find((g) => g.id === groupId);
       if (!group) throw new Error(`No group ${groupId}`);
       const catId = id('cat');
+      state.categoryKinds.set(catId, isIncome);
       group.categories.push({ id: catId, name });
       return catId;
     },

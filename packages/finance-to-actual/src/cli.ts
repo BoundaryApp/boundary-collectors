@@ -59,6 +59,7 @@ export async function main(argv: string[], env: NodeJS.ProcessEnv, deps: CliDeps
       return 0;
     }
     port = await (deps.openActual ?? openActualDefault)(settings!);
+    let code = 0;
     const now = new Date();
     const opts = { yes: flags.has('--yes'), dryRun: flags.has('--dry-run'), now };
     if (command === 'map') {
@@ -66,7 +67,7 @@ export async function main(argv: string[], env: NodeJS.ProcessEnv, deps: CliDeps
     } else if (command === 'sync') {
       const { runId, outcome } = await runSync(db, port, prompter!, { ...opts, recurring: flags.has('--recurring') });
       process.stdout.write(`Run ${runId}: ${outcome}. finance-to-actual status ${file} ${runId} lists its events.\n`);
-      if (outcome === 'error') return 1;
+      if (outcome === 'error') code = 1;
     } else if (command === 'recurring') {
       const { runId, outcome } = await runRecurring(db, port, prompter!, opts);
       process.stdout.write(`Run ${runId}: ${outcome}.\n`);
@@ -84,12 +85,16 @@ export async function main(argv: string[], env: NodeJS.ProcessEnv, deps: CliDeps
         throw e;
       }
     }
-    return 0;
+    const opened = port;
+    port = null;
+    await opened?.close();
+    return code;
   } catch (e) {
     process.stderr.write(`${(e as Error).message}\n`);
     return 1;
   } finally {
     (prompter as { close?: () => void } | null)?.close?.();
+    // After a failure the budget is still closed; that close's own error would hide the first.
     if (port) await port.close().catch(() => {});
     db.close();
   }

@@ -49,3 +49,12 @@ it('exits 1 with the error when the connection fails, without the password', asy
   expect(err.join('')).toContain('login failed');
   expect(err.join('')).not.toContain('synthetic-password');
 });
+
+it('exits 1 when the budget cannot be pushed to the server at the end', async () => {
+  const { err } = capture();
+  const { fakeActual } = await import('../testing/fakeActual.ts');
+  const port = fakeActual();
+  port.close = async () => { throw new Error('Closing the budget: sync failed'); };
+  expect(await main(['recurring', await dbFile(), '--yes'], { ...ENV, ACTUAL_DATA_DIR: tmpdir() }, { openActual: async () => port })).toBe(1);
+  expect(err.join('')).toContain('sync failed');
+});

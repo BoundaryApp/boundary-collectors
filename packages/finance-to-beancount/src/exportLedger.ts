@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { latestBalances, readFinAccounts, readFinCategories, readFinTransactions } from '@boundarylabs/finance-tables';
 import type Database from 'better-sqlite3';
@@ -8,6 +8,9 @@ import { renderLedger } from './render.ts';
 
 export { assignNames, loadNames, sanitizeSegment, type Names } from './names.ts';
 export { renderLedger, type LedgerInput } from './render.ts';
+
+/** Files every export rewrites; any other entry in the folder is kept. */
+const GENERATED = /^(main|accounts|balances|\d{4})\.beancount$/;
 
 /** Checks a ledger folder; null when bean-check is not installed. */
 export type BeanCheck = (dir: string) => { ok: boolean; output: string } | null;
@@ -27,7 +30,8 @@ function errorLines(output: string): string[] {
 
 /**
  * Writes the ledger from the finance tables into `dir`. It renders into a sibling temp folder,
- * carries over `names.json` (with new names added) and `manual.beancount` (created empty once), runs
+ * carries over `names.json` (with new names added) and every file it does not generate, such as
+ * `manual.beancount` (created empty once) or a `.git` folder, runs
  * bean-check, and only then swaps the folder in. Failed balance assertions are warnings; any other
  * bean-check error throws and leaves `dir` as it was.
  */
@@ -45,8 +49,12 @@ export function exportLedger(db: Database.Database, dir: string, opts: { now: Da
   try {
     for (const [name, content] of Object.entries(files)) writeFileSync(join(tmp, name), content);
     writeFileSync(join(tmp, 'names.json'), `${JSON.stringify(Object.fromEntries(Object.entries(names).sort()), null, 2)}\n`);
-    if (existsSync(join(dir, 'manual.beancount'))) copyFileSync(join(dir, 'manual.beancount'), join(tmp, 'manual.beancount'));
-    else writeFileSync(join(tmp, 'manual.beancount'), '');
+    // Everything the export does not write (manual.beancount, a .git folder, notes) moves across unchanged.
+    for (const entry of existsSync(dir) ? readdirSync(dir) : []) {
+      if (entry === 'names.json' || GENERATED.test(entry)) continue;
+      cpSync(join(dir, entry), join(tmp, entry), { recursive: true, preserveTimestamps: true });
+    }
+    if (!existsSync(join(tmp, 'manual.beancount'))) writeFileSync(join(tmp, 'manual.beancount'), '');
 
     const result = check(tmp);
     if (result === null) {
