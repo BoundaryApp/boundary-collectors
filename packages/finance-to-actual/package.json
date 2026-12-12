@@ -1,0 +1,40 @@
+{
+  "name": "@boundarylabs/finance-to-actual",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Writes the shared finance tables into Actual Budget without duplicates: accounts mapped by hand, history before a cutoff, starting balances kept.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "boundarylabs-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./testing": {
+      "boundarylabs-source": "./src/testing/fakeActual.ts",
+      "types": "./dist/testing/fakeActual.d.ts",
+      "default": "./dist/testing/fakeActual.js"
+    }
+  },
+  "bin": {
+    "finance-to-actual": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepack": "bun run build"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@boundarylabs/finance-tables": "workspace:*"
+  },
+  "peerDependencies": {
+    "@actual-app/api": "26.12.0",
+    "better-sqlite3": "^13.0.3"
+  }
+}
