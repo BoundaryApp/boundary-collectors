@@ -35,6 +35,19 @@
         "better-sqlite3": "^13.0.3",
       },
     },
+    "packages/finance-to-beancount": {
+      "name": "@boundarylabs/finance-to-beancount",
+      "version": "0.1.0",
+      "bin": {
+        "finance-to-beancount": "./dist/cli.js",
+      },
+      "dependencies": {
+        "@boundarylabs/finance-tables": "workspace:*",
+      },
+      "peerDependencies": {
+        "better-sqlite3": "^13.0.3",
+      },
+    },
     "packages/lunchmoney-to-sqlite": {
       "name": "@boundarylabs/lunchmoney-to-sqlite",
       "version": "0.1.0",
@@ -54,6 +67,8 @@
     "@boundarylabs/example-to-sqlite": ["@boundarylabs/example-to-sqlite@workspace:packages/example-to-sqlite"],
 
     "@boundarylabs/finance-tables": ["@boundarylabs/finance-tables@workspace:packages/finance-tables"],
+
+    "@boundarylabs/finance-to-beancount": ["@boundarylabs/finance-to-beancount@workspace:packages/finance-to-beancount"],
 
     "@boundarylabs/lunchmoney-to-sqlite": ["@boundarylabs/lunchmoney-to-sqlite@workspace:packages/lunchmoney-to-sqlite"],
 

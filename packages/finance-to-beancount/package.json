@@ -1,0 +1,34 @@
+{
+  "name": "@boundarylabs/finance-to-beancount",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Writes a Beancount ledger from the shared finance tables.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "boundarylabs-source": "./src/exportLedger.ts",
+      "types": "./dist/exportLedger.d.ts",
+      "default": "./dist/exportLedger.js"
+    }
+  },
+  "bin": {
+    "finance-to-beancount": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepack": "bun run build"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@boundarylabs/finance-tables": "workspace:*"
+  },
+  "peerDependencies": {
+    "better-sqlite3": "^13.0.3"
+  }
+}
