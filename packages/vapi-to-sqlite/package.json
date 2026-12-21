@@ -1,0 +1,37 @@
+{
+  "name": "@boundarylabs/vapi-to-sqlite",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reads what a Vapi organization's calls cost into the shared service cost tables in SQLite.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "boundarylabs-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./datasource.json": "./datasource.json"
+  },
+  "bin": {
+    "vapi-to-sqlite": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "datasource.json"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepack": "bun run build"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@boundarylabs/service-cost-tables": "workspace:*",
+    "@boundarylabs/sqlite-source": "link:@boundarylabs/sqlite-source"
+  },
+  "peerDependencies": {
+    "better-sqlite3": "^13.0.3"
+  }
+}

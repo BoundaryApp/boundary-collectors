@@ -1,0 +1,13 @@
+{
+  "id": "unipile",
+  "displayName": "Unipile",
+  "kind": "data-source",
+  "credentials": [
+    { "name": "token", "env": "UNIPILE_API_KEY", "purpose": "Count connected accounts. The key can act on them; this source only lists them.", "access": "read" },
+    { "name": "apiUrl", "env": "UNIPILE_API_URL", "purpose": "The API's address, such as https://api.unipile.com.", "access": "read" }
+  ],
+  "inputs": [],
+  "sync": { "everyMinutes": 1440 },
+  "tables": ["service_costs", "service_counts"],
+  "actions": []
+}

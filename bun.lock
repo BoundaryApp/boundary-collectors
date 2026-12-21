@@ -63,6 +63,20 @@
         "better-sqlite3": "^13.0.3",
       },
     },
+    "packages/hunter-to-sqlite": {
+      "name": "@boundarylabs/hunter-to-sqlite",
+      "version": "0.1.0",
+      "bin": {
+        "hunter-to-sqlite": "./dist/cli.js",
+      },
+      "dependencies": {
+        "@boundarylabs/service-cost-tables": "workspace:*",
+        "@boundarylabs/sqlite-source": "link:@boundarylabs/sqlite-source",
+      },
+      "peerDependencies": {
+        "better-sqlite3": "^13.0.3",
+      },
+    },
     "packages/lunchmoney-to-sqlite": {
       "name": "@boundarylabs/lunchmoney-to-sqlite",
       "version": "0.1.0",
@@ -71,6 +85,72 @@
       },
       "dependencies": {
         "@boundarylabs/finance-tables": "workspace:*",
+        "@boundarylabs/sqlite-source": "link:@boundarylabs/sqlite-source",
+      },
+      "peerDependencies": {
+        "better-sqlite3": "^13.0.3",
+      },
+    },
+    "packages/openrouter-to-sqlite": {
+      "name": "@boundarylabs/openrouter-to-sqlite",
+      "version": "0.1.0",
+      "bin": {
+        "openrouter-to-sqlite": "./dist/cli.js",
+      },
+      "dependencies": {
+        "@boundarylabs/service-cost-tables": "workspace:*",
+        "@boundarylabs/sqlite-source": "link:@boundarylabs/sqlite-source",
+      },
+      "peerDependencies": {
+        "better-sqlite3": "^13.0.3",
+      },
+    },
+    "packages/service-cost-tables": {
+      "name": "@boundarylabs/service-cost-tables",
+      "version": "0.1.0",
+      "dependencies": {
+        "@boundarylabs/sqlite-source": "link:@boundarylabs/sqlite-source",
+      },
+      "peerDependencies": {
+        "better-sqlite3": "^13.0.3",
+      },
+    },
+    "packages/twilio-to-sqlite": {
+      "name": "@boundarylabs/twilio-to-sqlite",
+      "version": "0.1.0",
+      "bin": {
+        "twilio-to-sqlite": "./dist/cli.js",
+      },
+      "dependencies": {
+        "@boundarylabs/service-cost-tables": "workspace:*",
+        "@boundarylabs/sqlite-source": "link:@boundarylabs/sqlite-source",
+      },
+      "peerDependencies": {
+        "better-sqlite3": "^13.0.3",
+      },
+    },
+    "packages/unipile-to-sqlite": {
+      "name": "@boundarylabs/unipile-to-sqlite",
+      "version": "0.1.0",
+      "bin": {
+        "unipile-to-sqlite": "./dist/cli.js",
+      },
+      "dependencies": {
+        "@boundarylabs/service-cost-tables": "workspace:*",
+        "@boundarylabs/sqlite-source": "link:@boundarylabs/sqlite-source",
+      },
+      "peerDependencies": {
+        "better-sqlite3": "^13.0.3",
+      },
+    },
+    "packages/vapi-to-sqlite": {
+      "name": "@boundarylabs/vapi-to-sqlite",
+      "version": "0.1.0",
+      "bin": {
+        "vapi-to-sqlite": "./dist/cli.js",
+      },
+      "dependencies": {
+        "@boundarylabs/service-cost-tables": "workspace:*",
         "@boundarylabs/sqlite-source": "link:@boundarylabs/sqlite-source",
       },
       "peerDependencies": {
@@ -93,9 +173,21 @@
 
     "@boundarylabs/finance-to-beancount": ["@boundarylabs/finance-to-beancount@workspace:packages/finance-to-beancount"],
 
+    "@boundarylabs/hunter-to-sqlite": ["@boundarylabs/hunter-to-sqlite@workspace:packages/hunter-to-sqlite"],
+
     "@boundarylabs/lunchmoney-to-sqlite": ["@boundarylabs/lunchmoney-to-sqlite@workspace:packages/lunchmoney-to-sqlite"],
 
+    "@boundarylabs/openrouter-to-sqlite": ["@boundarylabs/openrouter-to-sqlite@workspace:packages/openrouter-to-sqlite"],
+
+    "@boundarylabs/service-cost-tables": ["@boundarylabs/service-cost-tables@workspace:packages/service-cost-tables"],
+
     "@boundarylabs/sqlite-source": ["@boundarylabs/sqlite-source@link:@boundarylabs/sqlite-source", {}],
+
+    "@boundarylabs/twilio-to-sqlite": ["@boundarylabs/twilio-to-sqlite@workspace:packages/twilio-to-sqlite"],
+
+    "@boundarylabs/unipile-to-sqlite": ["@boundarylabs/unipile-to-sqlite@workspace:packages/unipile-to-sqlite"],
+
+    "@boundarylabs/vapi-to-sqlite": ["@boundarylabs/vapi-to-sqlite@workspace:packages/vapi-to-sqlite"],
 
     "@bufbuild/protobuf": ["@bufbuild/protobuf@2.17.0", "", {}, "sha512-hcPkSz6D7MiTU/5VBBhK+kxaYDoOdQ6yJRFJ3kS8Nydp+VZXfg1vrpABKPNod8bXMufsVCmiUJVIKFzCzta4uw=="],
 

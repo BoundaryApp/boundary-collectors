@@ -1,0 +1,28 @@
+{
+  "data": {
+    "first_name": "Ada",
+    "last_name": "Lovelace",
+    "email": "ada.lovelace@example.com",
+    "plan_name": "Free",
+    "plan_level": 0,
+    "reset_date": "2027-01-08",
+    "team_id": 4242,
+    "requests": {
+      "credits": {
+        "used": 31.5,
+        "available": 50.0,
+        "remaining": 18.5
+      },
+      "searches": {
+        "used": 31,
+        "available": 50,
+        "remaining": 18
+      },
+      "verifications": {
+        "used": 63,
+        "available": 100,
+        "remaining": 37
+      }
+    }
+  }
+}

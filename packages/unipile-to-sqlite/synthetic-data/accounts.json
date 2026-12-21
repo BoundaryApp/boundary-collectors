@@ -1,0 +1,42 @@
+{
+  "object": "Accounts",
+  "data": [
+    {
+      "object": "Account",
+      "id": "acc_synthetic0",
+      "user_id": "user0",
+      "name": "Ada Lovelace",
+      "provider": "linkedin",
+      "status": "running",
+      "is_locked": false,
+      "application_id": "app_synthetic",
+      "created_at": "2026-11-01T00:00:00.000Z",
+      "metadata": {}
+    },
+    {
+      "object": "Account",
+      "id": "acc_synthetic1",
+      "user_id": "user1",
+      "name": "Grace Hopper",
+      "provider": "whatsapp",
+      "status": "running",
+      "is_locked": false,
+      "application_id": "app_synthetic",
+      "created_at": "2026-11-01T00:00:00.000Z",
+      "metadata": {}
+    },
+    {
+      "object": "Account",
+      "id": "acc_synthetic2",
+      "user_id": "user2",
+      "name": "+1 555-0100",
+      "provider": "google",
+      "status": "running",
+      "is_locked": false,
+      "application_id": "app_synthetic",
+      "created_at": "2026-11-01T00:00:00.000Z",
+      "metadata": {}
+    }
+  ],
+  "has_more": false
+}

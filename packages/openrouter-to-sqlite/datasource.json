@@ -1,0 +1,12 @@
+{
+  "id": "openrouter",
+  "displayName": "OpenRouter",
+  "kind": "data-source",
+  "credentials": [
+    { "name": "token", "env": "OPENROUTER_API_KEY", "purpose": "Read what this key has spent.", "access": "read" }
+  ],
+  "inputs": [],
+  "sync": { "everyMinutes": 1440 },
+  "tables": ["service_costs"],
+  "actions": []
+}

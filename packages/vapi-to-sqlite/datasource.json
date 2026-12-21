@@ -1,0 +1,12 @@
+{
+  "id": "vapi",
+  "displayName": "Vapi",
+  "kind": "data-source",
+  "credentials": [
+    { "name": "token", "env": "VAPI_API_KEY", "purpose": "Read the cost of calls. A private key can do more; this source only reads.", "access": "read" }
+  ],
+  "inputs": [],
+  "sync": { "everyMinutes": 1440 },
+  "tables": ["service_costs", "vapi_days"],
+  "actions": []
+}

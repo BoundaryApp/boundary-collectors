@@ -1,0 +1,12 @@
+{
+  "data": {
+    "label": "sk-or-v1-made...up1",
+    "creator_user_id": "user_synthetic",
+    "usage": 118.4,
+    "usage_daily": 0.75,
+    "usage_monthly": 18.4,
+    "byok_usage": 0,
+    "limit": null,
+    "is_free_tier": false
+  }
+}
