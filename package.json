@@ -10,7 +10,8 @@
     "type-check": "tsc -p tsconfig.json",
     "check:peers": "node scripts/check-peers.ts",
     "check": "bun run type-check && bun run check:peers && bun run test",
-    "build": "bun run --filter \"./packages/*\" build"
+    "build": "bun run --filter \"./packages/*\" build",
+    "build:standalone": "node scripts/build-standalone.ts"
   },
   "devDependencies": {
     "@actual-app/api": "26.12.0",
