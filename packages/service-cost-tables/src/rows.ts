@@ -80,6 +80,15 @@ export function monthState(db: Database.Database, key: ServiceKey, month: string
   return rows.every((r) => r.through === lastDay(month)) ? 'complete' : 'open';
 }
 
+/**
+ * Marks an account's months before `month` as covered to their last day. For a price that holds for
+ * a whole month, such as a plan's, where the vendor can't be asked about the past. Leaves `read_at`.
+ */
+export function closeMonthsBefore(db: Database.Database, key: ServiceKey, month: string): void {
+  const close = db.prepare('UPDATE service_costs SET through = ? WHERE source = ? AND account = ? AND month = ?');
+  for (const m of new Set(readServiceCosts(db, key).map((r) => r.month))) if (m < month) close.run(lastDay(m), key.source, key.account, m);
+}
+
 /** Replaces one account's allowances. Opens no transaction. */
 export function replaceAllowances(db: Database.Database, key: ServiceKey, allowances: Allowance[], now: Date): void {
   db.prepare('DELETE FROM service_allowances WHERE source = ? AND account = ?').run(key.source, key.account);

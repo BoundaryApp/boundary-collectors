@@ -12,7 +12,7 @@ The account is always `vapi:organization`, since the answer names no organizatio
 
 ## What a sync does
 
-It makes one request, [`POST /analytics`](https://docs.vapi.ai/api-reference/analytics/get), asking the table `call` for daily sums of `cost` and `costBreakdown.transport` in the current month, and in last month through the 5th or until it has been read after it ended. It writes two parts to `service_costs`, both `billed`:
+It makes one request, [`POST /analytics`](https://docs.vapi.ai/api-reference/analytics/get), asking the table `call` for daily sums of `cost` and `costBreakdown.transport` in the current month, in last month through the 5th, and in any of the last twelve months since the first reading that hasn't been read after it ended. It writes two parts to `service_costs`, both `billed`:
 
 - `transport`: the phone line.
 - `calls`: `cost` without `transport`.
@@ -21,7 +21,7 @@ They are always `partial`, with a gap: chats, plan fees and add-ons aren't in th
 
 ## Tables
 
-Besides `service_costs`, `vapi_days (account, day, cost, transport, read_at)` keeps each day's sums, and a month is the sum of its stored days. Vapi deletes raw call data after 14 days on its usage-only plan ([plans](https://docs.vapi.ai/billing/pricing-and-success-packages)). If analytics loses those calls too, a month's total would shrink as it went on. So a day that is no longer returned stays, and a day returned with a lower cost keeps its earlier figures.
+Besides `service_costs`, `vapi_days (account, day, cost, transport, read_at)` keeps each day's sums, and a month is the sum of its stored days. Vapi deletes raw call data after 14 days on its usage-only plan ([plans](https://docs.vapi.ai/billing/pricing-and-success-packages)). If analytics loses those calls too, a month's total would shrink as it went on. So a day that is no longer returned stays, and a day returned with a lower cost keeps its earlier figures. A sync more than 14 days after the last one adds a gap, since calls in between may be gone.
 
 Only sums are stored: no call, number, transcript or assistant.
 

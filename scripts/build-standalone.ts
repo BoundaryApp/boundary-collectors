@@ -1,5 +1,5 @@
 /**
- * Bundles each service cost collector into one JavaScript file that needs only Node 22 and
+ * Bundles each service cost collector into one JavaScript file that needs only Node and
  * `better-sqlite3`, for a server with neither this repository nor npm access to
  * `@boundarylabs/sqlite-source`. Writes them to `dist/standalone/` with their manifests and a
  * `BUILD.json` holding the source commits and each file's SHA-256.
@@ -10,6 +10,9 @@ import { chmodSync, copyFileSync, mkdirSync, readFileSync, realpathSync, rmSync,
 import { join, relative } from 'node:path';
 
 export const COLLECTORS = ['openrouter', 'twilio', 'vapi', 'hunter', 'unipile'];
+
+/** The files run on Node 22.0, but better-sqlite3 13.2.0's prebuilt binary crashes before 22.14. */
+const NODE = '>=22.14';
 
 const ROOT = join(import.meta.dirname, '..');
 const SOURCE_LINK = 'packages/service-cost-tables/node_modules/@boundarylabs/sqlite-source';
@@ -51,7 +54,7 @@ function build(): string {
   const outDir = join(ROOT, 'dist/standalone');
   const files = bundle(outDir);
   const { version } = JSON.parse(readFileSync(join(ROOT, 'node_modules/better-sqlite3/package.json'), 'utf8')) as { version: string };
-  const info = { commit, sqliteSourceCommit, node: '>=22', betterSqlite3: version, files };
+  const info = { commit, sqliteSourceCommit, node: NODE, betterSqlite3: version, files };
   writeFileSync(join(outDir, 'BUILD.json'), `${JSON.stringify(info, null, 2)}\n`);
   return outDir;
 }

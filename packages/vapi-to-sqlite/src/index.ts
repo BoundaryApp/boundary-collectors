@@ -1,11 +1,15 @@
 import {
   addDecimals, applyServiceCostSchema, compareDecimals, firstDay, lastDay, lastFullDay, lateChargesPossible, monthsBefore, monthState,
-  parseDecimal, replaceMonthCosts, requestJson, serviceAccount, subtractDecimals, unexpectedAnswer, utcMonth,
+  parseDecimal, readServiceCosts, replaceMonthCosts, requestJson, serviceAccount, subtractDecimals, unexpectedAnswer, utcMonth,
 } from '@boundarylabs/service-cost-tables';
 import type { ServiceAccount } from '@boundarylabs/service-cost-tables';
-import type { DataSource, DataSourceManifest } from '@boundarylabs/sqlite-source';
+import type { DataSource, DataSourceManifest, Gap } from '@boundarylabs/sqlite-source';
 import type Database from 'better-sqlite3';
 import manifest from '../datasource.json' with { type: 'json' };
+
+const HISTORY_MONTHS = 12;
+/** How long Vapi keeps raw call data on its usage-only plan. From https://docs.vapi.ai/billing/pricing-and-success-packages on 2026-12-21. */
+const RETENTION_DAYS = 14;
 
 const ANALYTICS_URL = 'https://api.vapi.ai/analytics';
 
@@ -91,8 +95,16 @@ const vapi: DataSource<VapiCredentials, Record<string, never>, ServiceAccount> =
     applyVapiSchema(db);
     const at = now();
     const current = utcMonth(at);
-    const previous = monthsBefore(current, 1);
-    const months = lateChargesPossible(at) || monthState(db, KEY, previous) === 'open' ? [current, previous] : [current];
+    // Last month while late charges can arrive, and any month since the first reading that wasn't finished.
+    const stored = readServiceCosts(db, KEY);
+    const months = [current, ...Array.from({ length: HISTORY_MONTHS }, (_, i) => monthsBefore(current, i + 1)).filter(
+      (month, i) => (i === 0 && lateChargesPossible(at)) || (stored.length > 0 && month >= stored[0].month && monthState(db, KEY, month) !== 'complete')
+    )];
+    const gaps: Gap[] = [{ message: "Vapi's figure covers calls only. Chats, plan fees and add-ons aren't in it." }];
+    const lastRead = stored.map((r) => r.readAt).sort().at(-1);
+    if (lastRead && at.getTime() - Date.parse(lastRead) > RETENTION_DAYS * 86_400_000) {
+      gaps.push({ message: `Vapi wasn't read for more than ${RETENTION_DAYS} days before this, so some calls since ${lastRead.slice(0, 10)} may be missing.` });
+    }
 
     // The source's only request. The key can change anything in the organization; this reads sums.
     const answer = await requestJson(fetchFn, 'Vapi', {
@@ -118,7 +130,7 @@ const vapi: DataSource<VapiCredentials, Record<string, never>, ServiceAccount> =
     })();
     return {
       accounts: [serviceAccount(db, KEY, 'Vapi', current)],
-      gaps: [{ message: "Vapi's figure covers calls only. Chats, plan fees and add-ons aren't in it." }],
+      gaps,
     };
   },
 };

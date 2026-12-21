@@ -33,6 +33,16 @@ describe('hunter sync', () => {
     expect(readServiceCosts(db)[0].amount).toBe('49.00');
   });
 
+  it('keeps the dearest plan of a month and finishes it from the next', async () => {
+    const db = new Database(':memory:');
+    await sync(db, withData({ plan_name: 'Starter' }), '2026-12-28T13:10:00Z');
+    await sync(db, SYNTHETIC, '2026-12-30T13:10:00Z');
+    await sync(db, SYNTHETIC, '2027-01-02T13:10:00Z');
+    expect(readServiceCosts(db).map((r) => [r.month, r.amount, r.through, r.readAt.slice(0, 10)])).toEqual([
+      ['2026-12', '49.00', '2026-12-31', '2026-12-30'], ['2027-01', '0.00', '2027-01-01', '2027-01-02'],
+    ]);
+  });
+
   it('writes no amount for an unknown plan, dropping an earlier price, and says so', async () => {
     const db = new Database(':memory:');
     await sync(db, withData({ plan_name: 'Starter' }));

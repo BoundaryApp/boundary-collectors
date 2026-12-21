@@ -70,6 +70,24 @@ describe('openrouter sync', () => {
     expect(readServiceCosts(db, { month: '2026-12' })).toEqual([]);
   });
 
+  it('keeps the last reading while the monthly figure has not started again', async () => {
+    const db = new Database(':memory:');
+    const december = () => rows(db).find((r) => r[0] === '2026-12' && r[1] === 'usage');
+    await sync(db, '2026-12-31T13:10:00Z', usage(130, 30));
+    const { gaps } = await sync(db, '2027-01-01T13:10:00Z', usage(131, 31));
+    expect(gaps).toEqual([{ message: "OpenRouter's figures don't add up for December 2026 yet, so it stays at its last reading." }]);
+    expect(december()).toEqual(['2026-12', 'usage', '30.00', 'billed', '2026-12-30']);
+    expect((await sync(db, '2027-01-02T13:10:00Z', usage(131.5, 1))).gaps).toEqual([]);
+    expect(december()).toEqual(['2026-12', 'usage', '30.50', 'billed', '2026-12-31']);
+  });
+
+  it('closes an idle month at zero despite rounding', async () => {
+    const db = new Database(':memory:');
+    await sync(db, '2026-12-20T13:10:00Z', usage(12.34567891236, 0));
+    expect((await sync(db, '2027-01-08T13:10:00Z', usage(12.34567891241, 0.00000000006))).gaps).toEqual([]);
+    expect(rows(db)[1]).toEqual(['2026-12', 'usage', '0.00', 'billed', '2026-12-31']);
+  });
+
   it('fails without touching rows when the figures are missing or the month turns over', async () => {
     const db = new Database(':memory:');
     await sync(db, '2026-12-21T13:10:00Z');

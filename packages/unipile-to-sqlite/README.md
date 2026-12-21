@@ -16,7 +16,7 @@ The account is always `unipile:organization`: a new key for the same organizatio
 It reads every page of [`GET /v2/accounts/`](https://developer.unipile.com/v2.0/reference/listaccounts.md) and counts the accounts, whatever their status, because Unipile bills them all. It writes:
 
 - `service_counts`: today's count, as `accounts`. A second sync the same day keeps the higher count.
-- `service_costs`: the part `accounts`, `estimated`, from the month's highest count.
+- `service_costs`: the part `accounts`, `estimated`, from the month's highest count. The first sync of a later month marks a past month as covered to its last day, with the price from the counts it has.
 
 | Accounts | A month |
 | --- | --- |

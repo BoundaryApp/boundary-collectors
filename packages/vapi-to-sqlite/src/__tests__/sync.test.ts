@@ -61,6 +61,18 @@ describe('vapi sync', () => {
     expect((next.requests[0].body as { queries: unknown[] }).queries).toHaveLength(1);
   });
 
+  it('catches up on every unfinished month after an outage, and says calls may be missing', async () => {
+    const db = new Database(':memory:');
+    await sync(db, '2026-11-20T13:10:00Z', answer({ '2026-11': [{ date: '2026-11-03', cost: 2, transport: 0 }] }));
+    const run = sync(db, '2027-01-08T13:10:00Z', answer({ '2027-01': [], '2026-12': [{ date: '2026-12-30', cost: 1, transport: 0 }], '2026-11': [] }));
+    expect((await run).gaps![1].message).toBe("Vapi wasn't read for more than 14 days before this, so some calls since 2026-11-20 may be missing.");
+    expect(readServiceCosts(db).filter((r) => r.part === 'calls').map((r) => [r.month, r.amount, r.through])).toEqual([
+      ['2026-11', '2.00', '2026-11-30'], ['2026-12', '1.00', '2026-12-31'], ['2027-01', '0.00', '2027-01-07'],
+    ]);
+    const next = await sync(db, '2027-01-09T13:10:00Z', answer({ '2027-01': [] }));
+    expect(next.gaps).toHaveLength(1);
+  });
+
   it('counts no calls, or a null sum, as zero', async () => {
     const db = new Database(':memory:');
     await sync(db, '2026-12-21T13:10:00Z', answer({ '2026-12': [] }));

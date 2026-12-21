@@ -1,5 +1,5 @@
 import {
-  applyServiceCostSchema, lastFullDay, multiplyDecimals, peakCount, recordPeakCount, replaceMonthCosts, requestJson, serviceAccount,
+  applyServiceCostSchema, closeMonthsBefore, lastFullDay, multiplyDecimals, peakCount, recordPeakCount, replaceMonthCosts, requestJson, serviceAccount,
   unexpectedAnswer, utcDay, utcMonth,
 } from '@boundarylabs/service-cost-tables';
 import type { ServiceAccount } from '@boundarylabs/service-cost-tables';
@@ -77,6 +77,7 @@ const unipile: DataSource<UnipileCredentials, Record<string, never>, ServiceAcco
     const count = await countAccounts(fetchFn, credentials);
 
     db.transaction(() => {
+      closeMonthsBefore(db, KEY, month);
       recordPeakCount(db, KEY, { day: utcDay(at), name: 'accounts', value: count }, at);
       const peak = peakCount(db, KEY, 'accounts', month) ?? count;
       replaceMonthCosts(db, {

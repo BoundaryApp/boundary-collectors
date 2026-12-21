@@ -15,6 +15,9 @@ const KEY_URL = 'https://openrouter.ai/api/v1/key';
  */
 export const PURCHASE_FEE_RATE = '0.055';
 
+/** Differences this small, in dollars, are rounding. */
+const ROUNDING = '0.000001';
+
 export interface OpenRouterCredentials {
   token: string;
 }
@@ -50,16 +53,23 @@ const openrouter: DataSource<OpenRouterCredentials, Record<string, never>, Servi
 
     db.transaction(() => {
       const previous = monthsBefore(month, 1);
+      const wasOpen = monthState(db, key, previous) !== 'complete';
       const previousStart = readCursor(db, startOf(previous));
       if (previousStart === null) {
         const last = readServiceCosts(db, key).map((r) => r.month).filter((m) => m < previous).at(-1);
         if (last) gaps.push({ message: `OpenRouter wasn't read in ${monthName(previous)}, so that month has no figure and ${monthName(last)} stops at its last reading.` });
-      } else if (compareDecimals(monthStart, previousStart) < 0) {
-        gaps.push({ message: `OpenRouter's all-time total went down, so ${monthName(previous)} keeps its last reading.` });
-      } else if (lateChargesPossible(at) || monthState(db, key, previous) !== 'complete') {
-        replaceMonthCosts(db, {
-          ...key, month: previous, partial: false, through: lastFullDay(previous, at), parts: costParts(subtractDecimals(monthStart, previousStart)),
-        }, at);
+      } else if (lateChargesPossible(at) || wasOpen) {
+        const spent = subtractDecimals(monthStart, previousStart);
+        const lastRead = readServiceCosts(db, { ...key, month: previous }).find((r) => r.part === 'usage')?.amount;
+        const atLeast = wasOpen && lastRead ? lastRead : '0';
+        // Spending only grows, so a lower result means the vendor's two figures disagree for now.
+        if (compareDecimals(spent, subtractDecimals(atLeast, ROUNDING)) < 0) {
+          gaps.push({ message: `OpenRouter's figures don't add up for ${monthName(previous)} yet, so it stays at its last reading.` });
+        } else {
+          replaceMonthCosts(db, {
+            ...key, month: previous, partial: false, through: lastFullDay(previous, at), parts: costParts(compareDecimals(spent, '0') < 0 ? '0.00' : spent),
+          }, at);
+        }
       }
       writeCursor(db, { ...startOf(month), value: monthStart }, at);
       replaceMonthCosts(db, { ...key, month, partial: false, through: lastFullDay(month, at), parts: costParts(thisMonth) }, at);

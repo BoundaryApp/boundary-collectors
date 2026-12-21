@@ -1,5 +1,5 @@
 import {
-  applyServiceCostSchema, lastFullDay, parseDecimal, replaceAllowances, replaceMonthCosts, requestJson, serviceAccount, unexpectedAnswer, utcMonth,
+  applyServiceCostSchema, closeMonthsBefore, compareDecimals, lastFullDay, parseDecimal, readServiceCosts, replaceAllowances, replaceMonthCosts, requestJson, serviceAccount, unexpectedAnswer, utcMonth,
 } from '@boundarylabs/service-cost-tables';
 import type { Allowance, ServiceAccount } from '@boundarylabs/service-cost-tables';
 import type { DataSource, DataSourceManifest, Gap } from '@boundarylabs/sqlite-source';
@@ -64,10 +64,14 @@ const hunter: DataSource<HunterCredentials, Record<string, never>, ServiceAccoun
       : [];
 
     db.transaction(() => {
+      closeMonthsBefore(db, KEY, month);
+      // A plan paid for earlier in the month was still paid for after a downgrade.
+      const earlier = readServiceCosts(db, { ...KEY, month })[0]?.amount;
+      const highest = price !== null && earlier && compareDecimals(earlier, price) > 0 ? earlier : price;
       replaceAllowances(db, KEY, allowances, at);
       replaceMonthCosts(db, {
         ...KEY, month, partial: false, through: lastFullDay(month, at),
-        parts: price === null ? [] : [{ part: 'plan', currency: 'USD', amount: price, moneySource: 'estimated' }],
+        parts: highest === null ? [] : [{ part: 'plan', currency: 'USD', amount: highest, moneySource: 'estimated' }],
       }, at);
     })();
     return { accounts: [serviceAccount(db, KEY, 'Hunter', month)], gaps };

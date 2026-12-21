@@ -22,7 +22,7 @@ It makes one request, [`GET /v2/account`](https://hunter.io/api-documentation/v2
 | Growth | $149 |
 | Scale | $299 |
 
-The prices are from [hunter.io/pricing](https://hunter.io/pricing) on 2026-12-21, billed monthly. Any other plan, Enterprise included, gets no amount and a gap. A month keeps the price of the plan at its last sync.
+The prices are from [hunter.io/pricing](https://hunter.io/pricing) on 2026-12-21, billed monthly. Any other plan, Enterprise included, gets no amount and a gap. A month keeps its dearest plan, so a downgrade shows from the next month. The first sync of a later month marks a past month as covered to its last day; a change of plan after its last sync isn't seen.
 
 ## Privacy
 

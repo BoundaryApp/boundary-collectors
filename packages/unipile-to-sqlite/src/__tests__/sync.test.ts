@@ -50,7 +50,7 @@ describe('unipile sync', () => {
     await sync(db, '2026-12-11T13:10:00Z', accounts(8));
     expect(readServiceCosts(db)[0].amount).toBe('66.00');
     await sync(db, '2027-01-01T13:10:00Z', accounts(8));
-    expect(readServiceCosts(db).map((r) => [r.month, r.amount])).toEqual([['2026-12', '66.00'], ['2027-01', '55.00']]);
+    expect(readServiceCosts(db).map((r) => [r.month, r.amount, r.through])).toEqual([['2026-12', '66.00', '2026-12-31'], ['2027-01', '55.00', null]]);
   });
 
   it('stores nothing that identifies an account', async () => {

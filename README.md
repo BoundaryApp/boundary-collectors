@@ -69,8 +69,8 @@ bun run build:standalone
 
 This writes to `dist/standalone/`, which is gitignored, for a server that has neither this repository nor npm access to `@boundarylabs/sqlite-source`:
 
-- `<id>-to-sqlite.mjs` for each of the five, executable, for Node 22 or later. Its only import besides Node's own modules is `better-sqlite3`, which Node looks for in a `node_modules` folder beside the file or above it.
+- `<id>-to-sqlite.mjs` for each of the five, executable, for Node 22.14 or later: the prebuilt binary of `better-sqlite3` 13.2.0 crashes on 22.8 and 22.12 when it opens a database. Its only import besides Node's own modules is `better-sqlite3`, which Node looks for in a `node_modules` folder beside the file or above it.
 - `<id>.datasource.json`, its manifest.
-- `BUILD.json`: `commit` (this repository), `sqliteSourceCommit` (the repository `sqlite-source` is linked from), `betterSqlite3` (the version the tests ran with) and `files`, the SHA-256 of each file above.
+- `BUILD.json`: `commit` (this repository), `sqliteSourceCommit` (the repository `sqlite-source` is linked from), `node` (the versions it runs on), `betterSqlite3` (the version the tests ran with) and `files`, the SHA-256 of each file above.
 
 It refuses to build while this repository or the linked `sqlite-source` package has uncommitted changes.

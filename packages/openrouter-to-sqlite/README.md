@@ -15,7 +15,7 @@ It makes one request, [`GET /api/v1/key`](https://openrouter.ai/docs/api/api-ref
 - `usage`, `billed`: `usage_monthly`, in dollars of credit.
 - `fee`, `estimated`: 5.5% of `usage`, for the fee OpenRouter adds when credits are bought.
 
-`usage` (all time) minus `usage_monthly` is the total when the month began. The sync keeps it in `cursors` under `month_start:<month>`. The next month's first sync subtracts one month's starting total from the next and gets the finished month exactly, spending after the last sync included. It works this out again through the 5th.
+`usage` (all time) minus `usage_monthly` is the total when the month began. The sync keeps it in `cursors` under `month_start:<month>`. The next month's first sync subtracts one month's starting total from the next and gets the finished month exactly, spending after the last sync included. It works this out again through the 5th. If the result is lower than the month's last reading, the reading stays, a gap says so, and the next sync tries again.
 
 If no sync ran in a whole month, that month gets no row, the one before stops at its last reading, and a gap says so.
 
