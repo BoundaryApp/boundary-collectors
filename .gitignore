@@ -7,5 +7,8 @@ node_modules/
 dist/
 *.tgz
 .DS_Store
-docs/superpowers/
 .claude/
+# Internal documents and trials, kept out of the public repository
+/docs/private/
+/docs/superpowers/
+/experiments/

@@ -39,6 +39,11 @@ it.each(manifests)('%s is private, MIT and declares the Node minimum', (dir, man
 });
 
 it('names no local path in a tracked file', () => {
-  const { status, stdout } = spawnSync('git', ['grep', '-nIE', '(/Users|/home)/[A-Za-z]|\\.\\./Personal/|Documents/[W]ork', '--', '.', ':!docs/superpowers'], { cwd: ROOT, encoding: 'utf8' });
+  const { status, stdout } = spawnSync('git', ['grep', '-nIE', '(/Users|/home)/[A-Za-z]|\\.\\./Personal/|Documents/[W]ork'], { cwd: ROOT, encoding: 'utf8' });
   expect([status, stdout]).toEqual([1, '']);
+});
+
+it('tracks nothing in the private folders', () => {
+  const { status, stdout } = spawnSync('git', ['ls-files', '--', 'docs/private', 'docs/superpowers', 'experiments'], { cwd: ROOT, encoding: 'utf8' });
+  expect([status, stdout]).toEqual([0, '']);
 });
