@@ -25,6 +25,12 @@ it('exits 2 on an unknown command', () => {
   expect(main(['import', 'x.db'], { FINANCE_BEANCOUNT_DIR: '/nowhere' })).toBe(2);
 });
 
+it.each(['~', '~/ledger', '~ada/ledger'])('exits 2 on FINANCE_BEANCOUNT_DIR %s, which no shell expanded', (dir) => {
+  const err = capture();
+  expect(main(['export', 'x.db'], { FINANCE_BEANCOUNT_DIR: dir })).toBe(2);
+  expect(err.join('')).toBe(`FINANCE_BEANCOUNT_DIR is ${dir}, which your shell did not expand. Use $HOME or a full path.\n`);
+});
+
 it('exports a database file', () => {
   const err = capture();
   const tmp = mkdtempSync(join(tmpdir(), 'bean-cli-'));

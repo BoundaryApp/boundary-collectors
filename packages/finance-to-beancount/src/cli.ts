@@ -18,6 +18,11 @@ export function main(argv: string[], env: NodeJS.ProcessEnv, beanCheck?: BeanChe
     process.stderr.write('Set FINANCE_BEANCOUNT_DIR.\n');
     return 2;
   }
+  // `env NAME=~/x` reaches here unexpanded from zsh and fish; resolving it would write under the current folder.
+  if (dir.startsWith('~')) {
+    process.stderr.write(`FINANCE_BEANCOUNT_DIR is ${dir}, which your shell did not expand. Use $HOME or a full path.\n`);
+    return 2;
+  }
   let db: Database.Database;
   try {
     db = new Database(file, { readonly: true, fileMustExist: true });

@@ -2,8 +2,11 @@
 
 Writes the shared finance tables (`@boundarylabs/finance-tables`) into an [Actual Budget](https://actualbudget.org/) budget, adding only what is not already there. It reads only the `fin_*` tables, so it works for any source that fills them. It has no manifest: it is a writer, not a source.
 
+**Export the budget from Actual's settings before the first `sync`.** `undo-balance` restores a starting balance, but no command removes imported transactions, categories or schedules.
+
 ```bash
-env ACTUAL_SERVER_URL=http://localhost:5006 ACTUAL_PASSWORD=… ACTUAL_BUDGET_ID=… ACTUAL_DATA_DIR=~/.cache/finance-to-actual \
+mkdir -p "$HOME/.cache/finance-to-actual"
+env ACTUAL_SERVER_URL=http://localhost:5006 ACTUAL_PASSWORD=… ACTUAL_BUDGET_ID=… ACTUAL_DATA_DIR="$HOME/.cache/finance-to-actual" \
   node --conditions=boundarylabs-source packages/finance-to-actual/src/cli.ts sync finance.db
 ```
 
