@@ -1,6 +1,6 @@
 {
   "name": "@boundarylabs/twilio-to-sqlite",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Reads a Twilio account's usage prices by month into the shared service cost tables in SQLite.",
   "license": "MIT",
   "repository": {

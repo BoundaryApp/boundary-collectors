@@ -1,6 +1,6 @@
 {
   "name": "@boundarylabs/openrouter-to-sqlite",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Reads what one OpenRouter key has spent each month into the shared service cost tables in SQLite.",
   "license": "MIT",
   "repository": {

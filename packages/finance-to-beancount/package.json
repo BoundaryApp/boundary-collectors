@@ -1,6 +1,6 @@
 {
   "name": "@boundarylabs/finance-to-beancount",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Writes a Beancount ledger from the shared finance tables.",
   "license": "MIT",
   "repository": {

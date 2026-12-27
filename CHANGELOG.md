@@ -2,6 +2,22 @@
 
 One version covers every package in this repository.
 
+## v0.0.2
+
+The packages are on npm under [`@boundarylabs`](https://www.npmjs.com/org/boundarylabs), except the template `example-to-sqlite`. They are published from GitHub Actions with provenance. Install one in a folder and run its command there, as its README shows:
+
+```bash
+npm install @boundarylabs/openrouter-to-sqlite
+```
+
+```bash
+env OPENROUTER_API_KEY=… npx openrouter-to-sqlite sync costs.db
+```
+
+Tables, commands and environment variables are the same as in v0.0.1. Version 0.0.0 of each package on npm is an empty placeholder.
+
+The npm packages hold only the build. An app that sets the `boundarylabs-source` condition can't load them from npm: that condition is for [working from a clone](https://github.com/BoundaryApp/boundary-collectors/blob/v0.0.2/README.md#working-from-a-clone).
+
 ## v0.0.1
 
 First release. The packages are not on npm: run them from a clone, or download the single files below. Table layouts, commands and environment variables may change in later releases.

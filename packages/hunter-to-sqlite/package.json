@@ -1,6 +1,6 @@
 {
   "name": "@boundarylabs/hunter-to-sqlite",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Reads a Hunter account's plan and credits into the shared service cost tables in SQLite.",
   "license": "MIT",
   "repository": {

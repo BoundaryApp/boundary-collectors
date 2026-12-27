@@ -1,6 +1,6 @@
 {
   "name": "@boundarylabs/finance-to-actual",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Writes the shared finance tables into Actual Budget without duplicates: accounts mapped by hand, history before a cutoff, starting balances kept.",
   "license": "MIT",
   "repository": {

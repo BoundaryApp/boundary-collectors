@@ -1,6 +1,6 @@
 {
   "name": "@boundarylabs/example-to-sqlite",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "description": "Reads a synthetic JSON export of entries into SQLite. A template for new sources.",
   "license": "MIT",
