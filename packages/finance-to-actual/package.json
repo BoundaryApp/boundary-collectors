@@ -1,9 +1,13 @@
 {
   "name": "@boundarylabs/finance-to-actual",
   "version": "0.0.1",
-  "private": true,
   "description": "Writes the shared finance tables into Actual Budget without duplicates: accounts mapped by hand, history before a cutoff, starting balances kept.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BoundaryApp/boundary-collectors.git",
+    "directory": "packages/finance-to-actual"
+  },
   "type": "module",
   "exports": {
     ".": {
@@ -23,6 +27,9 @@
   "files": [
     "dist"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "prepack": "bun run build"

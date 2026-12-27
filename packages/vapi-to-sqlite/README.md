@@ -1,9 +1,13 @@
 # @boundarylabs/vapi-to-sqlite
 
-Reads what a Vapi organization's calls cost into the tables of [`@boundarylabs/service-cost-tables`](../service-cost-tables/README.md).
+Reads what a Vapi organization's calls cost into the tables of [`@boundarylabs/service-cost-tables`](https://github.com/BoundaryApp/boundary-collectors/blob/main/packages/service-cost-tables/README.md).
 
 ```bash
-env VAPI_API_KEY=… vapi-to-sqlite sync costs.db
+npm install @boundarylabs/vapi-to-sqlite
+```
+
+```bash
+env VAPI_API_KEY=… npx vapi-to-sqlite sync costs.db
 ```
 
 **`VAPI_API_KEY` is a private key, which can do anything in its organization.** Vapi documents no read-only private key. This source has one request, the query below, and sends the key only to `api.vapi.ai`.

@@ -1,9 +1,13 @@
 # @boundarylabs/hunter-to-sqlite
 
-Reads a Hunter account's plan and credits into the tables of [`@boundarylabs/service-cost-tables`](../service-cost-tables/README.md).
+Reads a Hunter account's plan and credits into the tables of [`@boundarylabs/service-cost-tables`](https://github.com/BoundaryApp/boundary-collectors/blob/main/packages/service-cost-tables/README.md).
 
 ```bash
-env HUNTER_API_KEY=… hunter-to-sqlite sync costs.db
+npm install @boundarylabs/hunter-to-sqlite
+```
+
+```bash
+env HUNTER_API_KEY=… npx hunter-to-sqlite sync costs.db
 ```
 
 `HUNTER_API_KEY` is sent only to `api.hunter.io`, in a header. Hunter documents no read-only key. The account is always `hunter:account`: a new key for the same account continues its history, and another account needs another database file.

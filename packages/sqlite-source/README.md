@@ -4,6 +4,10 @@ The contract every `*-to-sqlite` source follows, and the helpers they share. A s
 
 A source keeps the provider's raw objects in a table of its own, written with `writeRawObjects`, and documents its other tables in its README.
 
+```bash
+npm install @boundarylabs/sqlite-source
+```
+
 ## The CLI
 
 Every source ships `<id>-to-sqlite sync <file.db>`, built with `runSourceCli`:

@@ -11,13 +11,14 @@ function checkoutWithSpace(): string {
   writeFileSync(join(root, 'package.json'), '{"type":"module"}');
   writeFileSync(join(root, 'packages/a/package.json'), '{"name":"a"}');
   writeFileSync(join(root, 'packages/a/src/index.ts'), "import x from 'left-pad';");
-  for (const name of ['check-peers.ts', 'build-standalone.ts']) cpSync(join(import.meta.dirname, '..', name), join(root, 'scripts', name));
+  for (const name of ['check-peers.ts', 'build-standalone.ts', 'npm-packages.ts']) cpSync(join(import.meta.dirname, '..', name), join(root, 'scripts', name));
   return root;
 }
 
 it.each([
   ['check-peers.ts', 'Not a peer dependency: a: left-pad'],
   ['build-standalone.ts', 'not a git repository'],
+  ['npm-packages.ts', 'Usage: npm-packages.ts'],
 ])('%s runs from a path with a space', (name, message) => {
   const root = checkoutWithSpace();
   const { status, stderr } = spawnSync(process.execPath, [join(root, 'scripts', name)], { cwd: root, encoding: 'utf8' });

@@ -1,9 +1,13 @@
 {
   "name": "@boundarylabs/lunchmoney-to-sqlite",
   "version": "0.0.1",
-  "private": true,
   "description": "Reads Lunch Money accounts, categories, recurring items and transactions into the shared finance tables in SQLite.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BoundaryApp/boundary-collectors.git",
+    "directory": "packages/lunchmoney-to-sqlite"
+  },
   "type": "module",
   "exports": {
     ".": {
@@ -20,6 +24,9 @@
     "dist",
     "datasource.json"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "prepack": "bun run build"

@@ -9,6 +9,8 @@ interface Manifest {
   version?: string;
   private?: boolean;
   license?: string;
+  repository?: { type?: string; url?: string; directory?: string };
+  publishConfig?: { access?: string };
   engines?: { node?: string };
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
@@ -22,6 +24,9 @@ const manifests = readdirSync(join(ROOT, 'packages'))
   .filter((dir) => existsSync(join(ROOT, 'packages', dir, 'package.json')))
   .map((dir) => [dir, read(`packages/${dir}/package.json`)] as const);
 
+/** The template for a new source. Every other package is published to npm. */
+const TEMPLATE = 'example-to-sqlite';
+
 it('has sqlite-source as a workspace package', () => {
   expect(manifests.map(([dir]) => dir)).toContain('sqlite-source');
 });
@@ -34,9 +39,19 @@ it.each([['the root', read('package.json')] as const, ...manifests])('%s depends
   }
 });
 
-it.each(manifests)('%s is private, MIT and declares the Node minimum', (dir, manifest) => {
-  expect(manifest).toMatchObject({ private: true, license: 'MIT', engines: { node: '>=22.14' } });
+it.each(manifests)('%s is MIT and declares the Node minimum', (dir, manifest) => {
+  expect(manifest).toMatchObject({ license: 'MIT', engines: { node: '>=22.14' } });
   expect(readFileSync(join(ROOT, 'packages', dir, 'LICENSE'), 'utf8')).toBe(readFileSync(join(ROOT, 'LICENSE'), 'utf8'));
+});
+
+it('keeps only the template private', () => {
+  expect(manifests.filter(([, manifest]) => manifest.private).map(([dir]) => dir)).toEqual([TEMPLATE]);
+});
+
+// npm refuses a trusted publish when the url isn't exactly the repository the workflow runs in.
+it.each(manifests.filter(([dir]) => dir !== TEMPLATE))('%s is public and names this repository', (dir, manifest) => {
+  expect(manifest.publishConfig).toEqual({ access: 'public' });
+  expect(manifest.repository).toEqual({ type: 'git', url: 'git+https://github.com/BoundaryApp/boundary-collectors.git', directory: `packages/${dir}` });
 });
 
 it.each(manifests)('%s has the version of the newest changelog entry', (_dir, manifest) => {

@@ -1,9 +1,13 @@
 # @boundarylabs/openrouter-to-sqlite
 
-Reads what one OpenRouter key has spent each month into the tables of [`@boundarylabs/service-cost-tables`](../service-cost-tables/README.md).
+Reads what one OpenRouter key has spent each month into the tables of [`@boundarylabs/service-cost-tables`](https://github.com/BoundaryApp/boundary-collectors/blob/main/packages/service-cost-tables/README.md).
 
 ```bash
-env OPENROUTER_API_KEY=… openrouter-to-sqlite sync costs.db
+npm install @boundarylabs/openrouter-to-sqlite
+```
+
+```bash
+env OPENROUTER_API_KEY=… npx openrouter-to-sqlite sync costs.db
 ```
 
 `OPENROUTER_API_KEY` is an ordinary inference key. It is sent only to `openrouter.ai`. The account is `openrouter:` plus 12 hex characters of the key's SHA-256, because the figures belong to the key: a new key starts an account of its own.

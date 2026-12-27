@@ -8,6 +8,20 @@ Collectors for personal data, built on [`@boundarylabs/sqlite-source`](packages/
 
 ## Install
 
+The packages are on npm, except the template `example-to-sqlite`. They need Node 22.14 or later. Install one in a folder and run its command there:
+
+```bash
+npm install @boundarylabs/openrouter-to-sqlite
+```
+
+```bash
+env OPENROUTER_API_KEY=… npx openrouter-to-sqlite sync costs.db
+```
+
+[`CHANGELOG.md`](CHANGELOG.md) lists what each release changed. The service cost collectors also come as [single files](#building-them-as-single-files).
+
+## Working from a clone
+
 You need [Bun](https://bun.sh), and Node 24 or a 22 release from 22.18 on. Older 22 releases can't run the TypeScript files these commands start without a flag.
 
 ```bash
@@ -26,13 +40,13 @@ bun install
 bun run check
 ```
 
-The packages are not on npm, so run a CLI from source. [`CHANGELOG.md`](CHANGELOG.md) lists what each release changed. This syncs the example source's synthetic data into `example.db`:
+This syncs the example source's synthetic data into `example.db`:
 
 ```bash
 env EXAMPLE_EXPORT=packages/example-to-sqlite/synthetic-data/entries.json node --conditions=boundarylabs-source packages/example-to-sqlite/src/cli.ts sync example.db
 ```
 
-`--conditions=boundarylabs-source` makes Node read each package's TypeScript instead of its build. `tsconfig.json` and `vitest.config.ts` set the same condition, so type checks and tests need no build either. Where a package's README runs `<id>-to-sqlite sync …`, run `node --conditions=boundarylabs-source packages/<id>-to-sqlite/src/cli.ts sync …`.
+`--conditions=boundarylabs-source` makes Node read each package's TypeScript instead of its build. `tsconfig.json` and `vitest.config.ts` set the same condition, so type checks and tests need no build either. Where a package's README runs `npx <package> …`, run `node --conditions=boundarylabs-source packages/<package>/src/cli.ts …`. The npm packages hold only the build, so an app that sets this condition can't load them from npm.
 
 `bun run check` runs the type check, `check:peers` (every bare import in a package's source, except of another `@boundarylabs` package, must be one of its peer dependencies) and the tests.
 
@@ -48,6 +62,8 @@ These bind every source in this repository.
 
 For a source, copy `packages/example-to-sqlite`, rename the package, the manifest `id` and its tables, and replace the synthetic data. `example-to-sqlite` shows an input, a cursor over append-only data and a source-owned table. A source for an existing domain, such as another bank, writes that domain's shared tables (`fin_*` from `finance-tables`) rather than its own, and keeps raw provider objects in a table of its own. A source whose provider's objects identify people for no purpose of the source's, such as `hunter-to-sqlite` and `unipile-to-sqlite`, stores only the counts and amounts it needs and says so in its README.
 
+A new package other than a template also needs the `repository` and `publishConfig` of the others in its `package.json`, no `private`, and [its first version on npm](RELEASING.md#a-package-npm-doesnt-have).
+
 A library or writer follows the same layout (`package.json` with the `boundarylabs-source` export condition, `tsconfig.build.json`, `src/`, `src/__tests__/`, README, LICENSE) without a `datasource.json`. A writer's output paths and server URLs come from environment variables with no default, as a source's inputs do.
 
 ## Finance
@@ -60,9 +76,9 @@ A library or writer follows the same layout (`package.json` with the `boundaryla
 Writers read only the `fin_*` tables, so they work for any source. The order is a source first, then any writer:
 
 ```bash
-env LUNCHMONEY_TOKEN=… node --conditions=boundarylabs-source packages/lunchmoney-to-sqlite/src/cli.ts sync finance.db
-env FINANCE_BEANCOUNT_DIR=… node --conditions=boundarylabs-source packages/finance-to-beancount/src/cli.ts export finance.db
-env ACTUAL_SERVER_URL=… ACTUAL_PASSWORD=… ACTUAL_BUDGET_ID=… ACTUAL_DATA_DIR=… node --conditions=boundarylabs-source packages/finance-to-actual/src/cli.ts sync finance.db
+env LUNCHMONEY_TOKEN=… npx lunchmoney-to-sqlite sync finance.db
+env FINANCE_BEANCOUNT_DIR=… npx finance-to-beancount export finance.db
+env ACTUAL_SERVER_URL=… ACTUAL_PASSWORD=… ACTUAL_BUDGET_ID=… ACTUAL_DATA_DIR=… npx finance-to-actual sync finance.db
 ```
 
 ## Service costs

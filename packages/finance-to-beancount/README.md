@@ -3,7 +3,11 @@
 Writes a [Beancount](https://beancount.github.io/) ledger from the shared finance tables (`@boundarylabs/finance-tables`), for any source that fills them. It has no manifest: it is a writer, not a source.
 
 ```bash
-env FINANCE_BEANCOUNT_DIR="$HOME/ledger" node --conditions=boundarylabs-source packages/finance-to-beancount/src/cli.ts export finance.db
+npm install @boundarylabs/finance-to-beancount
+```
+
+```bash
+env FINANCE_BEANCOUNT_DIR="$HOME/ledger" npx finance-to-beancount export finance.db
 ```
 
 `FINANCE_BEANCOUNT_DIR` is required and has no default. A path starting with `~` is refused, because zsh and fish pass it on unexpanded after `env`. The database is opened read-only.

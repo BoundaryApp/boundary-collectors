@@ -1,0 +1,45 @@
+name: publish
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency: publish
+jobs:
+  publish:
+    # npm trusted publishing accepts GitHub-hosted runners only.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write # npm exchanges this for a short-lived publish credential.
+    # Actions are pinned by commit because this job can publish. Caches are off so that nothing
+    # another workflow stored ends up in a package.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # A test in the check below keeps every package at one version, so one is enough here.
+      - name: Check that the tag matches the packages
+        run: |
+          version=$(jq -r .version packages/sqlite-source/package.json)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version of the packages."
+            exit 1
+          fi
+      # Trusted publishing needs npm 11.5.1 or later. Node 24 comes with npm 11.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          check-latest: true
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.5
+          no-cache: true
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun run npm:pack
+      # Skips each version npm already has, so a run that stopped part way can be run again.
+      - run: node scripts/npm-packages.ts publish

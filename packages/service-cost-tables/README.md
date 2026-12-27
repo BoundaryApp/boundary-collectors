@@ -2,6 +2,10 @@
 
 The tables any source fills with what an outside service costs. A library: it has no manifest and no CLI.
 
+```bash
+npm install @boundarylabs/service-cost-tables
+```
+
 ```ts
 import { applyServiceCostSchema, replaceMonthCosts } from '@boundarylabs/service-cost-tables';
 ```

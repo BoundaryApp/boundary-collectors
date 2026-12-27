@@ -1,9 +1,13 @@
 # @boundarylabs/twilio-to-sqlite
 
-Reads a Twilio account's usage prices by month into the tables of [`@boundarylabs/service-cost-tables`](../service-cost-tables/README.md).
+Reads a Twilio account's usage prices by month into the tables of [`@boundarylabs/service-cost-tables`](https://github.com/BoundaryApp/boundary-collectors/blob/main/packages/service-cost-tables/README.md).
 
 ```bash
-env TWILIO_ACCOUNT_SID=… TWILIO_BILLING_KEY_SID=… TWILIO_BILLING_KEY_SECRET=… twilio-to-sqlite sync costs.db
+npm install @boundarylabs/twilio-to-sqlite
+```
+
+```bash
+env TWILIO_ACCOUNT_SID=… TWILIO_BILLING_KEY_SID=… TWILIO_BILLING_KEY_SECRET=… npx twilio-to-sqlite sync costs.db
 ```
 
 - `TWILIO_ACCOUNT_SID`: the account, `AC` and 32 hex characters. The account here is `twilio:<sid>`.

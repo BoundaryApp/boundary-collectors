@@ -1,9 +1,13 @@
 # @boundarylabs/unipile-to-sqlite
 
-Counts a Unipile organization's connected accounts, and estimates their price, into the tables of [`@boundarylabs/service-cost-tables`](../service-cost-tables/README.md).
+Counts a Unipile organization's connected accounts, and estimates their price, into the tables of [`@boundarylabs/service-cost-tables`](https://github.com/BoundaryApp/boundary-collectors/blob/main/packages/service-cost-tables/README.md).
 
 ```bash
-env UNIPILE_API_KEY=… UNIPILE_API_URL=https://api.unipile.com unipile-to-sqlite sync costs.db
+npm install @boundarylabs/unipile-to-sqlite
+```
+
+```bash
+env UNIPILE_API_KEY=… UNIPILE_API_URL=https://api.unipile.com npx unipile-to-sqlite sync costs.db
 ```
 
 - **`UNIPILE_API_KEY` can act on the connected accounts**, sending messages included. Unipile documents no read-only key. This source has one request, the list below, and sends the key only to the address given.

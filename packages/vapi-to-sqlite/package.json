@@ -1,9 +1,13 @@
 {
   "name": "@boundarylabs/vapi-to-sqlite",
   "version": "0.0.1",
-  "private": true,
   "description": "Reads what a Vapi organization's calls cost into the shared service cost tables in SQLite.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BoundaryApp/boundary-collectors.git",
+    "directory": "packages/vapi-to-sqlite"
+  },
   "type": "module",
   "exports": {
     ".": {
@@ -20,6 +24,9 @@
     "dist",
     "datasource.json"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "prepack": "bun run build"

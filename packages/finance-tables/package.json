@@ -1,9 +1,13 @@
 {
   "name": "@boundarylabs/finance-tables",
   "version": "0.0.1",
-  "private": true,
   "description": "Shared finance tables (fin_*) that banking sources fill and finance writers read, with money and raw-version helpers.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BoundaryApp/boundary-collectors.git",
+    "directory": "packages/finance-tables"
+  },
   "type": "module",
   "exports": {
     ".": {
@@ -15,6 +19,9 @@
   "files": [
     "dist"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "prepack": "bun run build"

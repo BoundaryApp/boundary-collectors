@@ -1,9 +1,13 @@
 {
   "name": "@boundarylabs/sqlite-source",
   "version": "0.0.1",
-  "private": true,
   "description": "The contract and helpers every *-to-sqlite source shares: the DataSource type, the sync CLI, raw objects, fetch helpers and the base tables.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BoundaryApp/boundary-collectors.git",
+    "directory": "packages/sqlite-source"
+  },
   "type": "module",
   "exports": {
     ".": {
@@ -20,6 +24,9 @@
   "files": [
     "dist"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "prepack": "bun run build"

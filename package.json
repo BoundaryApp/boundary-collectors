@@ -15,7 +15,8 @@
     "check:peers": "node scripts/check-peers.ts",
     "check": "bun run type-check && bun run check:peers && bun run test",
     "build": "bun run --filter \"./packages/*\" build",
-    "build:standalone": "node scripts/build-standalone.ts"
+    "build:standalone": "node scripts/build-standalone.ts",
+    "npm:pack": "node scripts/npm-packages.ts pack && node scripts/npm-packages.ts check"
   },
   "devDependencies": {
     "@actual-app/api": "26.12.0",

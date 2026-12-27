@@ -3,7 +3,11 @@
 Reads a Lunch Money budget into the shared finance tables of `@boundarylabs/finance-tables`, keeping every version of every object Lunch Money returned.
 
 ```bash
-env LUNCHMONEY_TOKEN=… node --conditions=boundarylabs-source packages/lunchmoney-to-sqlite/src/cli.ts sync finance.db
+npm install @boundarylabs/lunchmoney-to-sqlite
+```
+
+```bash
+env LUNCHMONEY_TOKEN=… npx lunchmoney-to-sqlite sync finance.db
 ```
 
 ## Credentials and options

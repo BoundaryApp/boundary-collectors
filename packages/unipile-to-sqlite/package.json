@@ -1,9 +1,13 @@
 {
   "name": "@boundarylabs/unipile-to-sqlite",
   "version": "0.0.1",
-  "private": true,
   "description": "Counts a Unipile organization's connected accounts into the shared service cost tables in SQLite.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BoundaryApp/boundary-collectors.git",
+    "directory": "packages/unipile-to-sqlite"
+  },
   "type": "module",
   "exports": {
     ".": {
@@ -20,6 +24,9 @@
     "dist",
     "datasource.json"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "prepack": "bun run build"

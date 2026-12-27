@@ -1,9 +1,13 @@
 {
   "name": "@boundarylabs/twilio-to-sqlite",
   "version": "0.0.1",
-  "private": true,
   "description": "Reads a Twilio account's usage prices by month into the shared service cost tables in SQLite.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BoundaryApp/boundary-collectors.git",
+    "directory": "packages/twilio-to-sqlite"
+  },
   "type": "module",
   "exports": {
     ".": {
@@ -20,6 +24,9 @@
     "dist",
     "datasource.json"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "prepack": "bun run build"

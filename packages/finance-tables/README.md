@@ -2,6 +2,10 @@
 
 The finance tables every banking source fills and every finance writer reads. A library: it has no manifest and no CLI.
 
+```bash
+npm install @boundarylabs/finance-tables
+```
+
 ```ts
 import { applyFinanceSchema, upsertFinTransaction, toMinorUnits } from '@boundarylabs/finance-tables';
 ```
