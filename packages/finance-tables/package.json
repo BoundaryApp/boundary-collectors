@@ -20,7 +20,7 @@
     "prepack": "bun run build"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.14"
   },
   "dependencies": {
     "@boundarylabs/sqlite-source": "workspace:*"

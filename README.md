@@ -1,22 +1,30 @@
 # boundary-collectors
 
-Collectors for personal data, built on [`@boundarylabs/sqlite-source`](/path/to/infra-dashboard/packages/source/README.md). The packages under `packages/` are of three kinds:
+Collectors for personal data, built on [`@boundarylabs/sqlite-source`](packages/sqlite-source/README.md). The packages under `packages/` are of three kinds:
 
 - Sources, `<id>-to-sqlite`: each has a `datasource.json` manifest, a CLI (`<id>-to-sqlite sync <file.db>`) built on `runSourceCli`, and a README that documents its tables.
-- Libraries such as `finance-tables` and `service-cost-tables`: shared tables and helpers that sources write and writers read. No manifest, no CLI.
+- Libraries: `sqlite-source`, the contract and helpers every source shares, and `finance-tables` and `service-cost-tables`, shared tables that sources write and writers read. No manifest, no CLI.
 - Writers, `<domain>-to-<target>` such as `finance-to-beancount`: read tables that sources filled and write them somewhere else. A CLI, no manifest.
 
-`@boundarylabs/sqlite-source` is not on npm yet. Each package that uses it depends on `link:@boundarylabs/sqlite-source`, which Bun resolves to the copy registered with `bun link`. Register it once per machine, before the first `bun install` here:
+## Install
+
+You need [Bun](https://bun.sh) and Node 22.18 or later. Older 22 releases can't run the TypeScript files these commands start without a flag.
 
 ```bash
-cd /path/to/infra-dashboard/packages/source; and bun link
+bun install
 ```
 
-A path in `link:` would not work: Bun writes it into `bun.lock` relative to the checkout, so it breaks in a worktree at another depth. `tsconfig.json` and `vitest.config.ts` resolve its `boundarylabs-source` export condition, so type checks and tests read its TypeScript without a build. Until it is published and built, run a CLI from source:
+```bash
+bun run check
+```
+
+The packages are not on npm, so run a CLI from source. This syncs the example source's synthetic data into `example.db`:
 
 ```bash
 env EXAMPLE_EXPORT=packages/example-to-sqlite/synthetic-data/entries.json node --conditions=boundarylabs-source packages/example-to-sqlite/src/cli.ts sync example.db
 ```
+
+`--conditions=boundarylabs-source` makes Node read each package's TypeScript instead of its build. `tsconfig.json` and `vitest.config.ts` set the same condition, so type checks and tests need no build either. Where a package's README runs `<id>-to-sqlite sync …`, run `node --conditions=boundarylabs-source packages/<id>-to-sqlite/src/cli.ts sync …`.
 
 `bun run check` runs the type check, `check:peers` (every bare import in a package's source must be one of its peer dependencies) and the tests.
 
@@ -26,7 +34,7 @@ These bind every source in this repository.
 
 - Every file or directory a source reads comes from an input in its manifest's `inputs`, named by an environment variable and read with `requiredInput`. No input has a default path, and no code points at a real data store by default.
 - Tests and fixtures use generated data under a `synthetic-*/` folder, with made-up names, `example.com` addresses and phone numbers from the fictional ranges (+1 555-01xx). No fixture is made from real data, anonymised or not.
-- Sources that read mail, messages, contacts or call history follow the owner's mail and messages rules in full: they only read, have no send path, and are developed against synthetic data only. Runs against real data are the owner's to start; development never touches real stores.
+- Sources that read mail, messages, contacts or call history only read, have no send path, and are developed against synthetic data only. Development never touches real stores.
 
 ## Adding a package
 
@@ -67,10 +75,14 @@ What outside services cost, read by five sources into the shared tables of [`ser
 bun run build:standalone
 ```
 
-This writes to `dist/standalone/`, which is gitignored, for a server that has neither this repository nor npm access to `@boundarylabs/sqlite-source`:
+This writes to `dist/standalone/`, which is gitignored, for a server that has neither this repository nor its packages:
 
 - `<id>-to-sqlite.mjs` for each of the five, executable, for Node 22.14 or later: the prebuilt binary of `better-sqlite3` 13.2.0 crashes on 22.8 and 22.12 when it opens a database. Its only import besides Node's own modules is `better-sqlite3`, which Node looks for in a `node_modules` folder beside the file or above it.
 - `<id>.datasource.json`, its manifest.
-- `BUILD.json`: `commit` (this repository), `sqliteSourceCommit` (the repository `sqlite-source` is linked from), `node` (the versions it runs on), `betterSqlite3` (the version the tests ran with) and `files`, the SHA-256 of each file above.
+- `BUILD.json`: `commit` (this repository), `node` (the versions it runs on), `betterSqlite3` (the version the tests ran with) and `files`, the SHA-256 of each file above.
 
-It refuses to build while this repository or the linked `sqlite-source` package has uncommitted changes.
+It refuses to build while this repository has uncommitted changes.
+
+## License
+
+[MIT](LICENSE). This project is not affiliated with Lunch Money, Actual Budget, Beancount, OpenRouter, Twilio, Vapi, Hunter or Unipile.

@@ -7,3 +7,5 @@ node_modules/
 dist/
 *.tgz
 .DS_Store
+docs/superpowers/
+.claude/
