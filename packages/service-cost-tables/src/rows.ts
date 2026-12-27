@@ -3,7 +3,7 @@ import type Database from 'better-sqlite3';
 import { addDecimals } from './decimal.ts';
 import { lastDay } from './months.ts';
 
-/** infra-schema's words: charged by the vendor, worked out from published prices, or typed in. */
+/** Charged by the vendor, worked out from published prices, or typed in. */
 export type MoneySource = 'billed' | 'estimated' | 'fixed';
 
 /** Whose rows: the source's manifest id and the `accounts.id` its sync reports. */
@@ -112,7 +112,7 @@ export function peakCount(db: Database.Database, key: ServiceKey, name: string, 
     .pluck().get(key.source, key.account, name, month) as number | null;
 }
 
-/** A sync result's account with infra-schema's `AccountCost` fields. */
+/** A sync result's account with the month's cost so far. */
 export interface ServiceAccount extends SourceAccount {
   provider: string;
   month: string;

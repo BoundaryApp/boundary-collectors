@@ -4,7 +4,8 @@ const TABLE_NAME = /^[a-z][a-z0-9_]*$/;
 
 /**
  * Replaces one account's raw API objects in a source's own table, creating the table if needed.
- * Rows whose remote id matches a `keep` entry are left in place, by the rule `finishSourceRun` uses.
+ * Rows whose remote id matches a `keep` entry are left in place: an entry ending in `:` matches every
+ * remote id it starts, any other entry matches one remote id exactly.
  */
 export function writeRawObjects(
   db: Database.Database,

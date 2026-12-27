@@ -18,7 +18,7 @@ import { applyServiceCostSchema, replaceMonthCosts } from '@boundarylabs/service
 - `part` is a line of the bill, such as `numbers`. The parts of a month add up to its total.
 - `currency` is an ISO 4217 code. Amounts in different currencies are never added.
 - `amount` is decimal text in whole units, with 2 to 10 decimal places: `1.15` is one dollar fifteen.
-- `money_source` is `billed` (the vendor's own figure), `estimated` (worked out from a published price) or `fixed` (typed in), as in infra-schema.
+- `money_source` is `billed` (the vendor's own figure), `estimated` (worked out from a published price) or `fixed` (typed in).
 - `partial` is 1 when the amount leaves something out. An unfinished month is not partial for that reason.
 - `through` is the last day that was over when the vendor was read. It is null on the 1st, and never past the month's end. The amount can include some of the following day. For a price that holds a whole month, a past month is covered to its end once a later month is read; `read_at` still says when it was last seen.
 
@@ -37,7 +37,7 @@ A month without a figure has no row. A source writes a zero only when the vendor
 Read the vendor first, then write everything in one `db.transaction`, so a sync that fails changes no rows. The helpers open no transaction of their own.
 
 - `replaceMonthCosts`, `closeMonthsBefore`, `replaceAllowances`, `recordPeakCount`, and the readers `readServiceCosts`, `monthState`, `peakCount`.
-- `serviceAccount(db, key, displayName, month)`: a sync result's account with infra-schema's `AccountCost` fields.
+- `serviceAccount(db, key, displayName, month)`: a sync result's account with the month's cost so far, summed by currency and money source.
 - `parseDecimal`, `addDecimals`, `subtractDecimals`, `multiplyDecimals`, `compareDecimals`: exact arithmetic on decimal text. `parseDecimal` returns null for anything that isn't a number.
 - `utcMonth`, `utcDay`, `monthsBefore`, `firstDay`, `lastDay`, `lastFullDay`, `lateChargesPossible` (true through the 5th, while last month is still read again).
 - `requestJson(fetch, vendor, { url, headers, body })`: one request with a 20-second limit. Its errors hold the vendor's name and the HTTP status only. It refuses redirects, so a key in a header can't reach another host.

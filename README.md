@@ -8,7 +8,15 @@ Collectors for personal data, built on [`@boundarylabs/sqlite-source`](packages/
 
 ## Install
 
-You need [Bun](https://bun.sh) and Node 22.18 or later. Older 22 releases can't run the TypeScript files these commands start without a flag.
+You need [Bun](https://bun.sh), and Node 24 or a 22 release from 22.18 on. Older 22 releases can't run the TypeScript files these commands start without a flag.
+
+```bash
+git clone https://github.com/BoundaryApp/boundary-collectors.git
+```
+
+```bash
+cd boundary-collectors
+```
 
 ```bash
 bun install
@@ -26,7 +34,7 @@ env EXAMPLE_EXPORT=packages/example-to-sqlite/synthetic-data/entries.json node -
 
 `--conditions=boundarylabs-source` makes Node read each package's TypeScript instead of its build. `tsconfig.json` and `vitest.config.ts` set the same condition, so type checks and tests need no build either. Where a package's README runs `<id>-to-sqlite sync …`, run `node --conditions=boundarylabs-source packages/<id>-to-sqlite/src/cli.ts sync …`.
 
-`bun run check` runs the type check, `check:peers` (every bare import in a package's source must be one of its peer dependencies) and the tests.
+`bun run check` runs the type check, `check:peers` (every bare import in a package's source, except of another `@boundarylabs` package, must be one of its peer dependencies) and the tests.
 
 ## Privacy rules
 

@@ -6,8 +6,8 @@ import type { DataSource, DataSourceManifest, SourceAccount } from './types.ts';
 
 export interface CliOptions {
   /**
-   * Creates the database's tables in place of `applyBaseSchema`. It must create the base tables too,
-   * as `infra-schema`'s `applySchema` does after its own definitions of `accounts` and `sync_runs`.
+   * Creates the database's tables in place of `applyBaseSchema`. It must create the base tables too.
+   * A schema that adds columns to `accounts` or `sync_runs` creates those first, then calls `applyBaseSchema`.
    */
   schema?: (db: Database.Database) => void;
   /** Runs after the base schema, before the sync: create the source's extra tables here. */

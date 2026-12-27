@@ -1,10 +1,11 @@
 /**
- * Every bare import in a package's source must be one of its peer dependencies, so the app that
- * imports the package supplies one copy at its own version.
+ * Every bare import in a package's source, except of another @boundarylabs package, must be one of
+ * its peer dependencies, so the app that imports the package supplies one copy at its own version.
  */
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { builtinModules } from 'node:module';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const SPECIFIER = /(?:^|\n)\s*(?:import|export)(?!\s+type\b)[^'"]*?from\s+['"]([^'"]+)['"]|(?:^|\n)\s*import\s+['"]([^'"]+)['"]/g;
 
@@ -45,7 +46,7 @@ export function missingPeers(root: string): string[] {
   return missing.sort();
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const missing = missingPeers(process.cwd());
   for (const line of missing) process.stderr.write(`Not a peer dependency: ${line}\n`);
   process.exit(missing.length ? 1 : 0);

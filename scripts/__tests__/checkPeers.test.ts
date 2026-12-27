@@ -16,7 +16,7 @@ function fakeRepo(pkg: object, source: string): string {
 it('reports a bare import that is not a peer dependency', () => {
   const root = fakeRepo(
     { name: '@boundarylabs/a', peerDependencies: { 'better-sqlite3': '^13.0.3' } },
-    "import Database from 'better-sqlite3';\nimport { io } from 'socket.io-client';\nimport x from './x.ts';\nimport { join } from 'node:path';\nimport { s } from '@boundarylabs/infra-schema';\nexport { y } from 'left-pad/sub';"
+    "import Database from 'better-sqlite3';\nimport { io } from 'socket.io-client';\nimport x from './x.ts';\nimport { join } from 'node:path';\nimport { s } from '@boundarylabs/b';\nexport { y } from 'left-pad/sub';"
   );
   expect(missingPeers(root)).toEqual(['@boundarylabs/a: left-pad', '@boundarylabs/a: socket.io-client']);
 });

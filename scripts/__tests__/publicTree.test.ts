@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
 
@@ -10,18 +10,26 @@ interface Manifest {
   license?: string;
   engines?: { node?: string };
   dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
+  optionalDependencies?: Record<string, string>;
+  peerDependencies?: Record<string, string>;
 }
 
-const manifests = readdirSync(join(ROOT, 'packages')).map((dir) =>
-  [dir, JSON.parse(readFileSync(join(ROOT, 'packages', dir, 'package.json'), 'utf8')) as Manifest] as const);
+const read = (path: string) => JSON.parse(readFileSync(join(ROOT, path), 'utf8')) as Manifest;
+
+const manifests = readdirSync(join(ROOT, 'packages'))
+  .filter((dir) => existsSync(join(ROOT, 'packages', dir, 'package.json')))
+  .map((dir) => [dir, read(`packages/${dir}/package.json`)] as const);
 
 it('has sqlite-source as a workspace package', () => {
   expect(manifests.map(([dir]) => dir)).toContain('sqlite-source');
 });
 
-it.each(manifests)('%s takes @boundarylabs packages from this workspace', (_dir, manifest) => {
-  for (const [name, range] of Object.entries(manifest.dependencies ?? {})) {
+it.each([['the root', read('package.json')] as const, ...manifests])('%s depends on nothing outside the clone', (_dir, manifest) => {
+  const { dependencies, devDependencies, optionalDependencies, peerDependencies } = manifest;
+  for (const [name, range] of [dependencies, devDependencies, optionalDependencies, peerDependencies].flatMap((d) => Object.entries(d ?? {}))) {
     if (name.startsWith('@boundarylabs/')) expect([name, range]).toEqual([name, 'workspace:*']);
+    expect([name, range]).toEqual([name, expect.not.stringMatching(/^(link|file|portal):|^[.~/]\.?\.?\//)]);
   }
 });
 
@@ -31,6 +39,6 @@ it.each(manifests)('%s is private, MIT and declares the Node minimum', (dir, man
 });
 
 it('names no local path in a tracked file', () => {
-  const { status, stdout } = spawnSync('git', ['grep', '-nIE', '(/Users|/home)/[A-Za-z]|\\.\\./Personal/', '--', '.', ':!docs/superpowers'], { cwd: ROOT, encoding: 'utf8' });
+  const { status, stdout } = spawnSync('git', ['grep', '-nIE', '(/Users|/home)/[A-Za-z]|\\.\\./Personal/|Documents/[W]ork', '--', '.', ':!docs/superpowers'], { cwd: ROOT, encoding: 'utf8' });
   expect([status, stdout]).toEqual([1, '']);
 });

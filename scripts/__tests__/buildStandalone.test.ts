@@ -65,6 +65,9 @@ describe('cleanCommit', () => {
     const dir = mkdtempSync(join(tmpdir(), 'repo-'));
     const git = (...args: string[]) => execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8' }).trim();
     git('init', '-q');
+    git('config', 'user.name', 'Ada Lovelace');
+    git('config', 'user.email', 'ada@example.com');
+    git('config', 'commit.gpgsign', 'false');
     writeFileSync(join(dir, 'a.txt'), 'one');
     expect(() => cleanCommit(dir)).toThrow(/^Commit the changes in /);
     git('add', '.');
