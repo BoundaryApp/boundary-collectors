@@ -1,13 +1,13 @@
 /**
  * Bundles each service cost collector into one JavaScript file that needs only Node and
- * `better-sqlite3`, for a server with neither this repository nor npm access to
- * `@boundarylabs/sqlite-source`. Writes them to `dist/standalone/` with their manifests and a
- * `BUILD.json` holding the source commits and each file's SHA-256.
+ * `better-sqlite3`, for a server with neither this repository nor its packages. Writes them to
+ * `dist/standalone/` with their manifests and a `BUILD.json` holding the source commit and each
+ * file's SHA-256.
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { chmodSync, copyFileSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { chmodSync, copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 export const COLLECTORS = ['openrouter', 'twilio', 'vapi', 'hunter', 'unipile'];
 
@@ -15,7 +15,6 @@ export const COLLECTORS = ['openrouter', 'twilio', 'vapi', 'hunter', 'unipile'];
 const NODE = '>=22.14';
 
 const ROOT = join(import.meta.dirname, '..');
-const SOURCE_LINK = 'packages/service-cost-tables/node_modules/@boundarylabs/sqlite-source';
 
 /** The last commit of the repository holding `dir`. Throws when anything under `dir` isn't committed. */
 export function cleanCommit(dir: string): string {
@@ -32,13 +31,11 @@ export function bundle(outDir: string): Record<string, string> {
   const add = (name: string) => {
     files[name] = createHash('sha256').update(readFileSync(join(outDir, name))).digest('hex');
   };
-  // Bun labels each module with its path from here, which differs between checkouts.
-  const linked = relative(ROOT, realpathSync(join(ROOT, SOURCE_LINK)));
   for (const id of COLLECTORS) {
     const name = `${id}-to-sqlite.mjs`;
     const code = execFileSync('bun', [
       'build', `packages/${id}-to-sqlite/src/cli.ts`, '--target=node', '--format=esm', '--conditions=boundarylabs-source', '--external=better-sqlite3',
-    ], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }).replaceAll(`// ${linked}/`, '// @boundarylabs/sqlite-source/');
+    ], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 });
     writeFileSync(join(outDir, name), code);
     chmodSync(join(outDir, name), 0o755);
     add(name);
@@ -50,11 +47,10 @@ export function bundle(outDir: string): Record<string, string> {
 
 function build(): string {
   const commit = cleanCommit(ROOT);
-  const sqliteSourceCommit = cleanCommit(realpathSync(join(ROOT, SOURCE_LINK)));
   const outDir = join(ROOT, 'dist/standalone');
   const files = bundle(outDir);
   const { version } = JSON.parse(readFileSync(join(ROOT, 'node_modules/better-sqlite3/package.json'), 'utf8')) as { version: string };
-  const info = { commit, sqliteSourceCommit, node: NODE, betterSqlite3: version, files };
+  const info = { commit, node: NODE, betterSqlite3: version, files };
   writeFileSync(join(outDir, 'BUILD.json'), `${JSON.stringify(info, null, 2)}\n`);
   return outDir;
 }
