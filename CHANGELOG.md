@@ -28,6 +28,7 @@ The five service cost collectors are attached to the GitHub release as `.mjs` fi
 ### Known limits
 
 - The service cost collectors were checked against each vendor's documentation on 2026-12-21. Their READMEs list the vendor behaviour that is not confirmed and what an estimate can miss.
+- Lunch Money calls its v1 API legacy and recommends v2, which `lunchmoney-to-sqlite` doesn't support yet.
 - Hunter, Unipile and Vapi document no read-only key. A Vapi private key can do anything in its organization, and a Unipile key can send messages from connected accounts.
 - The automated check skips two tests: one needs an Actual Budget server, the other `bean-check`.
 - Working from a clone needs Bun, and Node 24 or a 22 release from 22.18 on.
