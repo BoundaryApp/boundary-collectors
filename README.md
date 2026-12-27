@@ -26,7 +26,7 @@ bun install
 bun run check
 ```
 
-The packages are not on npm, so run a CLI from source. This syncs the example source's synthetic data into `example.db`:
+The packages are not on npm, so run a CLI from source. [`CHANGELOG.md`](CHANGELOG.md) lists what each release changed. This syncs the example source's synthetic data into `example.db`:
 
 ```bash
 env EXAMPLE_EXPORT=packages/example-to-sqlite/synthetic-data/entries.json node --conditions=boundarylabs-source packages/example-to-sqlite/src/cli.ts sync example.db
@@ -90,6 +90,16 @@ This writes to `dist/standalone/`, which is gitignored, for a server that has ne
 - `BUILD.json`: `commit` (this repository), `node` (the versions it runs on), `betterSqlite3` (the version the tests ran with) and `files`, the SHA-256 of each file above.
 
 It refuses to build while this repository has uncommitted changes.
+
+Each [release](https://github.com/BoundaryApp/boundary-collectors/releases) has these files attached. To run one, install `better-sqlite3` in the folder that holds it:
+
+```bash
+npm install better-sqlite3@13
+```
+
+```bash
+env OPENROUTER_API_KEY=… node openrouter-to-sqlite.mjs sync costs.db
+```
 
 ## License
 

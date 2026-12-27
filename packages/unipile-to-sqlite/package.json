@@ -1,6 +1,6 @@
 {
   "name": "@boundarylabs/unipile-to-sqlite",
-  "version": "0.1.0",
+  "version": "0.0.1",
   "private": true,
   "description": "Counts a Unipile organization's connected accounts into the shared service cost tables in SQLite.",
   "license": "MIT",

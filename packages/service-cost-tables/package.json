@@ -1,6 +1,6 @@
 {
   "name": "@boundarylabs/service-cost-tables",
-  "version": "0.1.0",
+  "version": "0.0.1",
   "private": true,
   "description": "Shared tables (service_costs, service_allowances, service_counts) for what outside services cost, with decimal, month and request helpers.",
   "license": "MIT",

@@ -15,7 +15,7 @@
     },
     "packages/example-to-sqlite": {
       "name": "@boundarylabs/example-to-sqlite",
-      "version": "0.1.0",
+      "version": "0.0.1",
       "bin": {
         "example-to-sqlite": "./dist/cli.js",
       },
@@ -28,7 +28,7 @@
     },
     "packages/finance-tables": {
       "name": "@boundarylabs/finance-tables",
-      "version": "0.1.0",
+      "version": "0.0.1",
       "dependencies": {
         "@boundarylabs/sqlite-source": "workspace:*",
       },
@@ -38,7 +38,7 @@
     },
     "packages/finance-to-actual": {
       "name": "@boundarylabs/finance-to-actual",
-      "version": "0.1.0",
+      "version": "0.0.1",
       "bin": {
         "finance-to-actual": "./dist/cli.js",
       },
@@ -52,7 +52,7 @@
     },
     "packages/finance-to-beancount": {
       "name": "@boundarylabs/finance-to-beancount",
-      "version": "0.1.0",
+      "version": "0.0.1",
       "bin": {
         "finance-to-beancount": "./dist/cli.js",
       },
@@ -65,7 +65,7 @@
     },
     "packages/hunter-to-sqlite": {
       "name": "@boundarylabs/hunter-to-sqlite",
-      "version": "0.1.0",
+      "version": "0.0.1",
       "bin": {
         "hunter-to-sqlite": "./dist/cli.js",
       },
@@ -79,7 +79,7 @@
     },
     "packages/lunchmoney-to-sqlite": {
       "name": "@boundarylabs/lunchmoney-to-sqlite",
-      "version": "0.1.0",
+      "version": "0.0.1",
       "bin": {
         "lunchmoney-to-sqlite": "./dist/cli.js",
       },
@@ -93,7 +93,7 @@
     },
     "packages/openrouter-to-sqlite": {
       "name": "@boundarylabs/openrouter-to-sqlite",
-      "version": "0.1.0",
+      "version": "0.0.1",
       "bin": {
         "openrouter-to-sqlite": "./dist/cli.js",
       },
@@ -107,7 +107,7 @@
     },
     "packages/service-cost-tables": {
       "name": "@boundarylabs/service-cost-tables",
-      "version": "0.1.0",
+      "version": "0.0.1",
       "dependencies": {
         "@boundarylabs/sqlite-source": "workspace:*",
       },
@@ -117,14 +117,14 @@
     },
     "packages/sqlite-source": {
       "name": "@boundarylabs/sqlite-source",
-      "version": "0.1.0",
+      "version": "0.0.1",
       "peerDependencies": {
         "better-sqlite3": "^13.0.3",
       },
     },
     "packages/twilio-to-sqlite": {
       "name": "@boundarylabs/twilio-to-sqlite",
-      "version": "0.1.0",
+      "version": "0.0.1",
       "bin": {
         "twilio-to-sqlite": "./dist/cli.js",
       },
@@ -138,7 +138,7 @@
     },
     "packages/unipile-to-sqlite": {
       "name": "@boundarylabs/unipile-to-sqlite",
-      "version": "0.1.0",
+      "version": "0.0.1",
       "bin": {
         "unipile-to-sqlite": "./dist/cli.js",
       },
@@ -152,7 +152,7 @@
     },
     "packages/vapi-to-sqlite": {
       "name": "@boundarylabs/vapi-to-sqlite",
-      "version": "0.1.0",
+      "version": "0.0.1",
       "bin": {
         "vapi-to-sqlite": "./dist/cli.js",
       },

@@ -11,3 +11,5 @@ It runs the type check, the peer dependency check and the tests. GitHub runs the
 The [privacy rules](README.md#privacy-rules) bind every fixture and test: generated data only, never real data with the names changed. To write a new source, library or writer, start from [Adding a package](README.md#adding-a-package).
 
 Contributions are released under the [MIT License](LICENSE).
+
+Maintainers cut releases as [`RELEASING.md`](RELEASING.md) describes.

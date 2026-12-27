@@ -1,6 +1,6 @@
 {
   "name": "@boundarylabs/finance-tables",
-  "version": "0.1.0",
+  "version": "0.0.1",
   "private": true,
   "description": "Shared finance tables (fin_*) that banking sources fill and finance writers read, with money and raw-version helpers.",
   "license": "MIT",

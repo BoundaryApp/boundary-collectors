@@ -6,6 +6,7 @@ import { expect, it } from 'vitest';
 const ROOT = join(import.meta.dirname, '../..');
 
 interface Manifest {
+  version?: string;
   private?: boolean;
   license?: string;
   engines?: { node?: string };
@@ -36,6 +37,12 @@ it.each([['the root', read('package.json')] as const, ...manifests])('%s depends
 it.each(manifests)('%s is private, MIT and declares the Node minimum', (dir, manifest) => {
   expect(manifest).toMatchObject({ private: true, license: 'MIT', engines: { node: '>=22.14' } });
   expect(readFileSync(join(ROOT, 'packages', dir, 'LICENSE'), 'utf8')).toBe(readFileSync(join(ROOT, 'LICENSE'), 'utf8'));
+});
+
+it.each(manifests)('%s has the version of the newest changelog entry', (_dir, manifest) => {
+  const newest = /^## v(\d+\.\d+\.\d+)$/m.exec(readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8'))?.[1];
+  expect(newest).toBeDefined();
+  expect(manifest.version).toBe(newest);
 });
 
 it('names no local path in a tracked file', () => {
